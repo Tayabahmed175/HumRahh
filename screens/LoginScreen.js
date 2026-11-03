@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+
 import {
   View,
   Text,
@@ -9,188 +10,327 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  StatusBar,
   Alert,
+  StatusBar,
 } from 'react-native';
 
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 
-function LoginScreen() {
+const ORANGE = '#E86A2A';
+const BACKGROUND = '#F8F6F2';
+const DARK = '#161514';
+const GREY = '#6E6C68';
 
-  const [loginType, setLoginType] = useState('email');
+function LoginScreen({ navigation }) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const isPhone = loginType === 'phone';
+  const [loginMethod, setLoginMethod] = useState('email');
 
-  function changeLoginType(type) {
-    setLoginType(type);
+  function isValidEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+  }
+
+  function isValidPhone(value) {
+    const digits = value.replace(/\D/g, '');
+    return (
+      /^03\d{9}$/.test(digits) ||
+      /^923\d{9}$/.test(digits)
+    );
+  }
+
+  function handleLogin() {
+    if (!identifier.trim()) {
+      Alert.alert(
+        'Required',
+        loginMethod === 'email'
+          ? 'Please enter your email.'
+          : 'Please enter your phone number.'
+      );
+      return;
+    }
+
+    if (loginMethod === 'email' && !isValidEmail(identifier)) {
+      Alert.alert(
+        'Invalid Email',
+        'Please enter a valid email address.'
+      );
+      return;
+    }
+
+    if (loginMethod === 'phone' && !isValidPhone(identifier)) {
+      Alert.alert(
+        'Invalid Phone',
+        'Enter a valid Pakistani mobile number.'
+      );
+      return;
+    }
+
+    if (!password.trim()) {
+      Alert.alert(
+        'Required',
+        'Please enter your password.'
+      );
+      return;
+    }
+
+    // Authentication must be connected to ASP.NET Core API.
+    // Do not navigate to a protected screen before login succeeds.
+    Alert.alert(
+      'Login Not Connected',
+      'Login validation is ready. Connect this screen to your ASP.NET Core authentication API to sign in.'
+    );
+  }
+
+  function switchMethod(method) {
+    setLoginMethod(method);
     setIdentifier('');
     setPassword('');
     setShowPassword(false);
   }
 
-  function handleLogin() {
-    if (!identifier.trim() || !password) {
-      Alert.alert('Error', 'Please fill all fields');
-      return;
-    }
-
-    Alert.alert('HumRah', 'Backend login will be connected later');
-  }
-
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={
+        Platform.OS === 'ios'
+          ? 'padding'
+          : undefined
+      }
     >
       <StatusBar
-        backgroundColor="#F8F6F2"
         barStyle="dark-content"
+        backgroundColor={BACKGROUND}
       />
 
       <ScrollView
-        contentContainerStyle={styles.screen}
+        contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-
-        {/* Header */}
-        <View style={styles.header}>
-
+        {/* Logo */}
+        <View style={styles.logoContainer}>
           <MaterialDesignIcons
             name="handshake-outline"
-            size={64}
-            color="#E86A2A"
+            size={58}
+            color={ORANGE}
           />
 
-          <Text style={styles.logo}>
-            Hum<Text style={styles.orange}>Rah</Text>
-          </Text>
+          <View style={styles.logoRow}>
+            <Text style={styles.logoHum}>
+              Hum
+            </Text>
+
+            <Text style={styles.logoRah}>
+              Rah
+            </Text>
+          </View>
 
           <Text style={styles.tagline}>
             Different people. One shared journey.
           </Text>
-
-          <Text style={styles.welcome}>
-            Welcome back
-          </Text>
-
         </View>
 
-        {/* Login form */}
-        <View style={styles.form}>
-
-          <Text style={styles.label}>LOGIN WITH</Text>
-
-          <View style={styles.tabContainer}>
-
-            <TouchableOpacity
-              style={[
-                styles.tab,
-                isPhone && styles.activeTab,
-              ]}
-              onPress={() => changeLoginType('phone')}
-            >
-              <Text style={[
-                styles.tabText,
-                isPhone && styles.activeTabText,
-              ]}>
-                Phone number
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.tab,
-                !isPhone && styles.activeTab,
-              ]}
-              onPress={() => changeLoginType('email')}
-            >
-              <Text style={[
-                styles.tabText,
-                !isPhone && styles.activeTabText,
-              ]}>
-                Email address
-              </Text>
-            </TouchableOpacity>
-
-          </View>
-
-          {/* Email or phone field */}
-          <Text style={styles.label}>
-            {isPhone ? 'PHONE NUMBER' : 'EMAIL ADDRESS'}
+        {/* Heading */}
+        <View style={styles.headingContainer}>
+          <Text style={styles.heading}>
+            Welcome Back
           </Text>
 
-          <TextInput
-            style={styles.input}
-            placeholder={
-              isPhone
-                ? 'Enter your phone number'
-                : 'Enter your email'
-            }
-            placeholderTextColor="#777777"
-            keyboardType={
-              isPhone ? 'phone-pad' : 'email-address'
-            }
-            autoCapitalize="none"
-            value={identifier}
-            onChangeText={setIdentifier}
-          />
+          <Text style={styles.subheading}>
+            Log in to continue your journey
+          </Text>
+        </View>
 
-          {/* Password field */}
-          <Text style={styles.label}>PASSWORD</Text>
+        {/* Email / Phone Tabs */}
+        <View style={styles.tabContainer}>
+          <TouchableOpacity
+            style={[
+              styles.tab,
+              loginMethod === 'email' &&
+                styles.activeTab,
+            ]}
+            onPress={() => switchMethod('email')}
+          >
+            <MaterialDesignIcons
+              name="email-outline"
+              size={18}
+              color={
+                loginMethod === 'email'
+                  ? ORANGE
+                  : GREY
+              }
+            />
 
-          <View style={styles.passwordContainer}>
+            <Text
+              style={[
+                styles.tabText,
+                loginMethod === 'email' &&
+                  styles.activeTabText,
+              ]}
+            >
+              Email
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.tab,
+              loginMethod === 'phone' &&
+                styles.activeTab,
+            ]}
+            onPress={() => switchMethod('phone')}
+          >
+            <MaterialDesignIcons
+              name="phone-outline"
+              size={18}
+              color={
+                loginMethod === 'phone'
+                  ? ORANGE
+                  : GREY
+              }
+            />
+
+            <Text
+              style={[
+                styles.tabText,
+                loginMethod === 'phone' &&
+                  styles.activeTabText,
+              ]}
+            >
+              Phone
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Identifier */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>
+            {loginMethod === 'email'
+              ? 'Email Address'
+              : 'Phone Number'}
+          </Text>
+
+          <View style={styles.inputContainer}>
+            <MaterialDesignIcons
+              name={
+                loginMethod === 'email'
+                  ? 'email-outline'
+                  : 'phone-outline'
+              }
+              size={21}
+              color={GREY}
+            />
 
             <TextInput
-              style={styles.passwordInput}
-              placeholder="Enter your password"
-              placeholderTextColor="#777777"
-              secureTextEntry={!showPassword}
+              style={styles.input}
+              value={identifier}
+              onChangeText={setIdentifier}
+              placeholder={
+                loginMethod === 'email'
+                  ? 'Enter your email address'
+                  : '03XXXXXXXXX'
+              }
+              placeholderTextColor="#99948F"
+              keyboardType={
+                loginMethod === 'email'
+                  ? 'email-address'
+                  : 'phone-pad'
+              }
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType={
+                loginMethod === 'email'
+                  ? 'emailAddress'
+                  : 'telephoneNumber'
+              }
+            />
+          </View>
+        </View>
+
+        {/* Password */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>
+            Password
+          </Text>
+
+          <View style={styles.inputContainer}>
+            <MaterialDesignIcons
+              name="lock-outline"
+              size={21}
+              color={GREY}
+            />
+
+            <TextInput
+              style={styles.input}
               value={password}
               onChangeText={setPassword}
+              placeholder="Enter your password"
+              placeholderTextColor="#99948F"
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType="password"
             />
 
             <TouchableOpacity
-              onPress={() => setShowPassword(!showPassword)}
+              onPress={() =>
+                setShowPassword(!showPassword)
+              }
+              hitSlop={10}
+              accessibilityLabel={
+                showPassword
+                  ? 'Hide password'
+                  : 'Show password'
+              }
             >
               <MaterialDesignIcons
-                name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                name={
+                  showPassword
+                    ? 'eye-off-outline'
+                    : 'eye-outline'
+                }
                 size={22}
-                color="#777777"
+                color={GREY}
               />
             </TouchableOpacity>
-
           </View>
-
-          {/* Login button */}
-          <TouchableOpacity
-            style={styles.loginButton}
-            onPress={handleLogin}
-          >
-            <Text style={styles.loginText}>Login</Text>
-          </TouchableOpacity>
-
-          {/* Forgot password */}
-          <TouchableOpacity
-            onPress={() => Alert.alert('Forgot password', 'Coming soon')}
-          >
-            <Text style={styles.forgot}>
-              Forgot password?
-            </Text>
-          </TouchableOpacity>
-
         </View>
 
-        {/* Footer */}
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
+        {/* Log In Button */}
+        <TouchableOpacity
+          style={styles.loginButton}
+          onPress={handleLogin}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.loginButtonText}>
+            Log In
+          </Text>
+
+          <MaterialDesignIcons
+            name="arrow-right"
+            size={21}
+            color="#FFFFFF"
+          />
+        </TouchableOpacity>
+
+        {/* Create Account Link */}
+        <View style={styles.signupContainer}>
+          <Text style={styles.signupText}>
             Don't have an account?{' '}
-            <Text style={styles.orange}>
+          </Text>
+
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('CreateAccount')
+            }
+            accessibilityRole="button"
+          >
+            <Text style={styles.signupLink}>
               Create one
             </Text>
-          </Text>
+          </TouchableOpacity>
         </View>
 
       </ScrollView>
@@ -199,155 +339,163 @@ function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
+    backgroundColor: BACKGROUND,
   },
 
-  screen: {
+  scrollContent: {
     flexGrow: 1,
-    justifyContent: 'space-between',
     paddingHorizontal: 24,
-    paddingBottom: 20,
+    paddingTop: 55,
+    paddingBottom: 40,
+    justifyContent: 'center',
   },
 
-  header: {
+  logoContainer: {
     alignItems: 'center',
-    paddingTop: 24,
+    marginBottom: 38,
   },
 
-  logo: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#161514',
+  logoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 8,
   },
 
-  orange: {
-    color: '#E86A2A',
-    fontWeight: 'bold',
+  logoHum: {
+    fontSize: 37,
+    fontWeight: '800',
+    color: DARK,
+  },
+
+  logoRah: {
+    fontSize: 37,
+    fontWeight: '800',
+    color: ORANGE,
   },
 
   tagline: {
-    fontSize: 13,
-    color: '#6E6C68',
+    fontSize: 12,
+    color: GREY,
     marginTop: 8,
     textAlign: 'center',
   },
 
-  welcome: {
-    fontSize: 24,
+  headingContainer: {
+    marginBottom: 28,
+  },
+
+  heading: {
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#161514',
-    marginTop: 28,
+    color: DARK,
   },
 
-  form: {
-    width: '100%',
-    paddingVertical: 12,
-  },
-
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#6E6C68',
-    marginBottom: 8,
+  subheading: {
+    fontSize: 14,
+    color: GREY,
+    marginTop: 8,
   },
 
   tabContainer: {
     flexDirection: 'row',
-    height: 44,
-    padding: 3,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2DFDA',
-    marginBottom: 24,
+    backgroundColor: '#EEEAE4',
+    borderRadius: 12,
+    padding: 5,
+    marginBottom: 26,
   },
 
   tab: {
     flex: 1,
-    justifyContent: 'center',
+    height: 44,
+    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
-    borderRadius: 7,
+    justifyContent: 'center',
+    borderRadius: 9,
   },
 
   activeTab: {
-    backgroundColor: '#E86A2A',
+    backgroundColor: '#FFFFFF',
   },
 
   tabText: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#222222',
+    fontSize: 14,
+    color: GREY,
+    fontWeight: '500',
   },
 
   activeTabText: {
-    color: '#FFFFFF',
+    color: ORANGE,
+    fontWeight: '700',
+  },
+
+  inputGroup: {
+    marginBottom: 22,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: DARK,
+    marginBottom: 10,
+  },
+
+  inputContainer: {
+    minHeight: 54,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2DFDA',
+    borderRadius: 10,
+    paddingHorizontal: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
 
   input: {
-    height: 48,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2DFDA',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    fontSize: 15,
-    color: '#222222',
-    marginBottom: 16,
-  },
-
-  passwordContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 48,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2DFDA',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-  },
-
-  passwordInput: {
     flex: 1,
-    color: '#222222',
     fontSize: 15,
+    color: DARK,
+    paddingVertical: 12,
   },
 
   loginButton: {
-    height: 48,
-    backgroundColor: '#E86A2A',
-    borderRadius: 8,
+    height: 54,
+    backgroundColor: ORANGE,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 24,
+    gap: 10,
+    marginTop: 12,
   },
 
-  loginText: {
+  loginButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: 'bold',
   },
 
-  forgot: {
-    textAlign: 'center',
-    color: '#E86A2A',
-    fontSize: 14,
-    marginTop: 16,
-  },
-
-  footer: {
+  signupContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 20,
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    marginTop: 28,
   },
 
-  footerText: {
-    color: '#6E6C68',
+  signupText: {
     fontSize: 14,
+    color: GREY,
   },
 
+  signupLink: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: ORANGE,
+  },
 });
 
 export default LoginScreen;

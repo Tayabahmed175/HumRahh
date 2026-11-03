@@ -7,18 +7,102 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  StyleSheet,
-  StatusBar,
+  Image,
   Alert,
+  StatusBar,
+  StyleSheet,
+  Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
-import { pick, types } from '@react-native-documents/picker';
+import {
+  launchCamera,
+} from 'react-native-image-picker';
 
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import HumRahHeader from '../components/HumRahHeader';
 
 const ORANGE = '#E86A2A';
 const BG = '#F8F6F2';
+const BORDER = '#E2DFDA';
+
+// Reusable input component.
+// Defined outside the screen to avoid keyboard focus problems.
+function FormField({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType = 'default',
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label} *</Text>
+
+      <TextInput
+        style={styles.input}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor="#888580"
+        keyboardType={keyboardType}
+        autoCapitalize="none"
+      />
+    </View>
+  );
+}
+
+// Reusable camera upload component.
+function CameraUpload({ label, photo, onCapture }) {
+  return (
+    <View style={styles.uploadWrapper}>
+      <Text style={styles.label}>{label} *</Text>
+
+      <TouchableOpacity
+        style={styles.uploadBox}
+        onPress={onCapture}
+        activeOpacity={0.7}
+      >
+        {photo?.uri ? (
+          <>
+            <Image
+              source={{ uri: photo.uri }}
+              style={styles.preview}
+              resizeMode="cover"
+            />
+
+            <View style={styles.retakeRow}>
+              <MaterialDesignIcons
+                name="camera-retake-outline"
+                size={19}
+                color={ORANGE}
+              />
+              <Text style={styles.retakeText}>
+                Retake Photo
+              </Text>
+            </View>
+          </>
+        ) : (
+          <>
+            <MaterialDesignIcons
+              name="camera-outline"
+              size={30}
+              color={ORANGE}
+            />
+
+            <Text style={styles.uploadText}>
+              Take Photo
+            </Text>
+
+            <Text style={styles.uploadHint}>
+              Tap to open camera
+            </Text>
+          </>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+}
 
 function DriverVerificationScreen({ navigation }) {
   const [step, setStep] = useState(1);
@@ -35,8 +119,9 @@ function DriverVerificationScreen({ navigation }) {
     color: '',
   });
 
-  const [uploads, setUploads] = useState({});
-  const [vehicleTypeOpen, setVehicleTypeOpen] = useState(false);
+  const [photos, setPhotos] = useState({});
+  const [showVehicleTypes, setShowVehicleTypes] = useState(false);
+  const [cameraBusy, setCameraBusy] = useState(false);
 
   function update(field, value) {
     setForm(previous => ({
@@ -45,74 +130,113 @@ function DriverVerificationScreen({ navigation }) {
     }));
   }
 
-  async function selectFile(key) {
+  // Launch native phone camera.
+  async function takePhoto(key) {
+    if (cameraBusy) return;
+
+    setCameraBusy(true);
+
     try {
-      const result = await pick({
-        type: [types.images, types.pdf],
-        allowMultiSelection: false,
+      const response = await launchCamera({
+        mediaType: 'photo',
+        cameraType: key === 'driverPhoto' ? 'front' : 'back',
+        quality: 0.85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        saveToPhotos: false,
       });
 
-      if (!result || result.length === 0) {
+      if (response.didCancel) {
         return;
       }
 
-      const file = result[0];
+      if (response.errorCode) {
+        Alert.alert(
+          'Camera Error',
+          response.errorMessage ||
+            'Unable to open camera. Check camera permissions.'
+        );
+        return;
+      }
 
-      setUploads(previous => ({
-        ...previous,
-        [key]: {
-          uri: file.uri,
-          name: file.name,
-          type: file.type,
-          size: file.size,
-        },
-      }));
+      const photo = response.assets?.[0];
+
+      if (photo?.uri) {
+        setPhotos(previous => ({
+          ...previous,
+          [key]: {
+            uri: photo.uri,
+            fileName: photo.fileName,
+            type: photo.type,
+            fileSize: photo.fileSize,
+          },
+        }));
+      }
     } catch (error) {
-      // Closing the picker should not break registration.
-      if (
-        error?.code === 'OPERATION_CANCELED' ||
-        error?.code === 'DOCUMENT_PICKER_CANCELED'
-      ) {
-        return;
-      }
-
       Alert.alert(
-        'File selection',
-        'No file was selected. Please try again.'
+        'Camera Error',
+        'Could not capture a photo. Please try again.'
       );
+    } finally {
+      setCameraBusy(false);
     }
   }
 
-  // Go to the previous verification step.
-  // From step 1, return to Choose Mode.
+  // Back arrow returns to previous step first.
   function handleBack() {
     if (step > 1) {
       setStep(previous => previous - 1);
-    } else {
+    } else if (navigation.canGoBack()) {
       navigation.goBack();
+    } else {
+      navigation.navigate('ChooseMode');
     }
   }
 
+  function isValidExpiry(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
+    }
+
+    const expiry = new Date(value + 'T00:00:00');
+
+    if (Number.isNaN(expiry.getTime())) {
+      return false;
+    }
+
+    const actualDate = [
+      expiry.getFullYear(),
+      String(expiry.getMonth() + 1).padStart(2, '0'),
+      String(expiry.getDate()).padStart(2, '0'),
+    ].join('-');
+
+    return (
+      actualDate === value &&
+      expiry > new Date(new Date().toDateString())
+    );
+  }
+
   function handleContinue() {
+    // STEP 1: Identity
     if (step === 1) {
       const cnicDigits = form.cnic.replace(/\D/g, '');
 
       if (cnicDigits.length !== 13) {
         Alert.alert(
           'Invalid CNIC',
-          'Enter a valid 13-digit CNIC number.'
+          'Please enter your 13-digit CNIC number.'
         );
         return;
       }
 
       if (
-        !uploads.cnicFront ||
-        !uploads.cnicBack ||
-        !uploads.driverPhoto
+        !photos.cnicFront ||
+        !photos.cnicBack ||
+        !photos.driverPhoto
       ) {
         Alert.alert(
-          'Missing Files',
-          'Select CNIC front, CNIC back and driver picture.'
+          'Missing Photos',
+          'Take photos of your CNIC front, CNIC back and yourself.'
         );
         return;
       }
@@ -121,34 +245,28 @@ function DriverVerificationScreen({ navigation }) {
       return;
     }
 
+    // STEP 2: Driving licence
     if (step === 2) {
       if (!form.licenceNumber.trim()) {
         Alert.alert(
-          'Required Field',
+          'Required',
           'Enter your driving licence number.'
         );
         return;
       }
 
-      const date = new Date(form.expiryDate + 'T00:00:00');
-
-      if (
-        !/^\d{4}-\d{2}-\d{2}$/.test(form.expiryDate) ||
-        Number.isNaN(date.getTime()) ||
-        date.toISOString().slice(0, 10) !== form.expiryDate ||
-        date <= new Date(new Date().toDateString())
-      ) {
+      if (!isValidExpiry(form.expiryDate)) {
         Alert.alert(
-          'Invalid Expiry Date',
-          'Enter a future licence expiry date as YYYY-MM-DD.'
+          'Invalid Date',
+          'Enter a future expiry date in YYYY-MM-DD format.'
         );
         return;
       }
 
-      if (!uploads.licenceFront || !uploads.licenceBack) {
+      if (!photos.licenceFront || !photos.licenceBack) {
         Alert.alert(
-          'Missing Files',
-          'Select both sides of your driving licence.'
+          'Missing Photos',
+          'Take photos of both sides of your driving licence.'
         );
         return;
       }
@@ -157,8 +275,8 @@ function DriverVerificationScreen({ navigation }) {
       return;
     }
 
-    // Step 3: Vehicle
-    const fields = [
+    // STEP 3: Vehicle
+    const vehicleFields = [
       'vehicleType',
       'year',
       'make',
@@ -167,122 +285,70 @@ function DriverVerificationScreen({ navigation }) {
       'color',
     ];
 
-    const hasMissingField = fields.some(
-      field => !String(form[field]).trim()
-    );
-
-    if (hasMissingField) {
+    if (
+      vehicleFields.some(
+        field => !String(form[field]).trim()
+      )
+    ) {
       Alert.alert(
-        'Required Fields',
-        'Please complete all vehicle details.'
+        'Required',
+        'Please complete all vehicle information.'
       );
       return;
     }
 
-    const year = Number(form.year);
+    const vehicleYear = Number(form.year);
     const currentYear = new Date().getFullYear();
 
     if (
       !/^\d{4}$/.test(form.year) ||
-      year < 1900 ||
-      year > currentYear + 1
+      vehicleYear < 1900 ||
+      vehicleYear > currentYear + 1
     ) {
       Alert.alert(
         'Invalid Year',
-        'Enter a valid vehicle manufacturing year.'
+        'Please enter a valid vehicle year.'
       );
       return;
     }
 
-    const requiredFiles = [
-      'vehicleDocument',
-      'vehicleFront',
-      'vehicleRear',
-    ];
-
-    if (requiredFiles.some(key => !uploads[key])) {
+    if (
+      !photos.vehicleDocument ||
+      !photos.vehicleFront ||
+      !photos.vehicleRear
+    ) {
       Alert.alert(
-        'Missing Vehicle Files',
-        'Select the registration document and vehicle front/rear photos.'
+        'Missing Photos',
+        'Take photos of the registration document and vehicle front/rear.'
       );
       return;
     }
 
+    // Frontend is complete, but no backend verification yet.
     Alert.alert(
-      'Information Collected',
-      'Driver details and files have passed basic frontend checks. Identity, licence and vehicle verification are still pending backend review.'
-    );
-  }
-
-  function Field({
-    label,
-    field,
-    placeholder,
-    keyboardType = 'default',
-  }) {
-    return (
-      <View style={styles.field}>
-        <Text style={styles.label}>{label} *</Text>
-
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor="#888580"
-          keyboardType={keyboardType}
-          autoCapitalize="none"
-          value={form[field]}
-          onChangeText={value => update(field, value)}
-        />
-      </View>
-    );
-  }
-
-  function UploadField({ label, fileKey }) {
-    const selected = uploads[fileKey];
-
-    return (
-      <View style={styles.uploadWrapper}>
-        <Text style={styles.label}>{label} *</Text>
-
-        <TouchableOpacity
-          style={styles.uploadButton}
-          onPress={() => selectFile(fileKey)}
-        >
-          <MaterialDesignIcons
-            name={selected ? 'check-circle-outline' : 'upload-outline'}
-            size={24}
-            color={selected ? '#27804B' : ORANGE}
-          />
-
-          <View style={styles.uploadTextWrapper}>
-            <Text
-              style={styles.uploadTitle}
-              numberOfLines={1}
-            >
-              {selected ? selected.name : 'Upload'}
-            </Text>
-
-            <Text style={styles.uploadHint}>
-              {selected ? 'Tap to replace file' : 'JPG, PNG or PDF'}
-            </Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+      'Verification Details Ready',
+      'Your details and photos are ready for secure submission. Your driver status remains pending until backend verification is completed.'
     );
   }
 
   const stepNames = ['Identity', 'Documents', 'Vehicle'];
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <StatusBar
         backgroundColor={BG}
         barStyle="dark-content"
       />
 
+      {/* Large, clickable back arrow */}
       <TouchableOpacity
         style={styles.backButton}
         onPress={handleBack}
+        hitSlop={10}
+        accessibilityLabel="Go back"
       >
         <MaterialDesignIcons
           name="arrow-left"
@@ -299,24 +365,27 @@ function DriverVerificationScreen({ navigation }) {
         </Text>
 
         <Text style={styles.subtitle}>
-          We need a few details to verify you and your
-          vehicle before you can offer rides.
+          Verify your identity, driving licence and
+          vehicle before offering rides.
         </Text>
       </View>
 
-      {/* Three-step indicator */}
+      {/* Three-Step Progress Indicator */}
       <View style={styles.stepper}>
         {stepNames.map((name, index) => {
-          const stepNumber = index + 1;
-          const active = step === stepNumber;
-          const completed = step > stepNumber;
+          const number = index + 1;
+          const active = step === number;
+          const completed = step > number;
 
           return (
-            <View style={styles.stepItem} key={name}>
-              <View style={[
-                styles.stepCircle,
-                (active || completed) && styles.activeCircle,
-              ]}>
+            <View key={name} style={styles.stepItem}>
+              <View
+                style={[
+                  styles.stepCircle,
+                  active && styles.activeCircle,
+                  completed && styles.completedCircle,
+                ]}
+              >
                 {completed ? (
                   <MaterialDesignIcons
                     name="check"
@@ -324,11 +393,13 @@ function DriverVerificationScreen({ navigation }) {
                     color="#FFFFFF"
                   />
                 ) : (
-                  <Text style={[
-                    styles.stepNumber,
-                    active && styles.activeStepNumber,
-                  ]}>
-                    {stepNumber}
+                  <Text
+                    style={[
+                      styles.stepNumber,
+                      active && styles.activeStepNumber,
+                    ]}
+                  >
+                    {number}
                   </Text>
                 )}
               </View>
@@ -342,101 +413,116 @@ function DriverVerificationScreen({ navigation }) {
       </View>
 
       <ScrollView
-        style={styles.scrollView}
+        key={step}
+        style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Step 1: Identity */}
+
+        {/* STEP 1: IDENTITY */}
         {step === 1 && (
           <View>
             <Text style={styles.sectionTitle}>Identity</Text>
 
-            <Field
+            <FormField
               label="CNIC Number"
-              field="cnic"
+              value={form.cnic}
+              onChangeText={value => update('cnic', value)}
               placeholder="12345-1234567-1"
               keyboardType="number-pad"
             />
 
-            <View style={styles.twoColumns}>
+            <View style={styles.row}>
               <View style={styles.half}>
-                <UploadField
+                <CameraUpload
                   label="CNIC Front"
-                  fileKey="cnicFront"
+                  photo={photos.cnicFront}
+                  onCapture={() => takePhoto('cnicFront')}
                 />
               </View>
 
               <View style={styles.half}>
-                <UploadField
+                <CameraUpload
                   label="CNIC Back"
-                  fileKey="cnicBack"
+                  photo={photos.cnicBack}
+                  onCapture={() => takePhoto('cnicBack')}
                 />
               </View>
             </View>
 
-            <UploadField
+            <CameraUpload
               label="Driver Picture"
-              fileKey="driverPhoto"
+              photo={photos.driverPhoto}
+              onCapture={() => takePhoto('driverPhoto')}
             />
           </View>
         )}
 
-        {/* Step 2: Documents */}
+        {/* STEP 2: DOCUMENTS */}
         {step === 2 && (
           <View>
             <Text style={styles.sectionTitle}>
               Document Verification
             </Text>
 
-            <Field
-              label="Licence Number"
-              field="licenceNumber"
-              placeholder="Enter your driving licence number"
+            <FormField
+              label="Driving Licence Number"
+              value={form.licenceNumber}
+              onChangeText={value =>
+                update('licenceNumber', value)
+              }
+              placeholder="Enter your licence number"
             />
 
-            <Field
+            <FormField
               label="Licence Expiry Date"
-              field="expiryDate"
+              value={form.expiryDate}
+              onChangeText={value =>
+                update('expiryDate', value)
+              }
               placeholder="YYYY-MM-DD"
               keyboardType="numbers-and-punctuation"
             />
 
-            <View style={styles.twoColumns}>
+            <View style={styles.row}>
               <View style={styles.half}>
-                <UploadField
+                <CameraUpload
                   label="Licence Front"
-                  fileKey="licenceFront"
+                  photo={photos.licenceFront}
+                  onCapture={() => takePhoto('licenceFront')}
                 />
               </View>
 
               <View style={styles.half}>
-                <UploadField
+                <CameraUpload
                   label="Licence Back"
-                  fileKey="licenceBack"
+                  photo={photos.licenceBack}
+                  onCapture={() => takePhoto('licenceBack')}
                 />
               </View>
             </View>
           </View>
         )}
 
-        {/* Step 3: Vehicle */}
+        {/* STEP 3: VEHICLE */}
         {step === 3 && (
           <View>
             <Text style={styles.sectionTitle}>
               Vehicle Information
             </Text>
 
-            <Text style={styles.label}>VEHICLE TYPE *</Text>
+            <Text style={styles.label}>Vehicle Type *</Text>
 
             <TouchableOpacity
               style={styles.dropdown}
               onPress={() =>
-                setVehicleTypeOpen(!vehicleTypeOpen)
+                setShowVehicleTypes(!showVehicleTypes)
               }
             >
               <Text style={styles.dropdownText}>
                 {form.vehicleType || 'Select vehicle type'}
               </Text>
+
               <MaterialDesignIcons
                 name="chevron-down"
                 size={22}
@@ -444,7 +530,7 @@ function DriverVerificationScreen({ navigation }) {
               />
             </TouchableOpacity>
 
-            {vehicleTypeOpen && (
+            {showVehicleTypes && (
               <View style={styles.options}>
                 {['Car', 'Motorcycle'].map(type => (
                   <TouchableOpacity
@@ -452,10 +538,10 @@ function DriverVerificationScreen({ navigation }) {
                     style={styles.option}
                     onPress={() => {
                       update('vehicleType', type);
-                      setVehicleTypeOpen(false);
+                      setShowVehicleTypes(false);
                     }}
                   >
-                    <Text style={styles.optionText}>
+                    <Text style={styles.dropdownText}>
                       {type}
                     </Text>
                   </TouchableOpacity>
@@ -463,62 +549,72 @@ function DriverVerificationScreen({ navigation }) {
               </View>
             )}
 
-            <Field
+            <FormField
               label="Vehicle Year"
-              field="year"
+              value={form.year}
+              onChangeText={value => update('year', value)}
               placeholder="2024"
               keyboardType="number-pad"
             />
 
-            <Field
+            <FormField
               label="Vehicle Make"
-              field="make"
-              placeholder="e.g. Toyota"
+              value={form.make}
+              onChangeText={value => update('make', value)}
+              placeholder="Toyota"
             />
 
-            <Field
+            <FormField
               label="Vehicle Model"
-              field="model"
-              placeholder="e.g. Corolla"
+              value={form.model}
+              onChangeText={value => update('model', value)}
+              placeholder="Corolla"
             />
 
-            <Field
+            <FormField
               label="Registration Number"
-              field="registration"
-              placeholder="e.g. ABC-123"
+              value={form.registration}
+              onChangeText={value =>
+                update('registration', value)
+              }
+              placeholder="ABC-123"
             />
 
-            <Field
+            <FormField
               label="Vehicle Color"
-              field="color"
-              placeholder="e.g. White"
+              value={form.color}
+              onChangeText={value => update('color', value)}
+              placeholder="White"
             />
 
             <Text style={styles.sectionTitle}>
               Vehicle Documents
             </Text>
 
-            <UploadField
+            <CameraUpload
               label="Vehicle Registration Document"
-              fileKey="vehicleDocument"
+              photo={photos.vehicleDocument}
+              onCapture={() => takePhoto('vehicleDocument')}
             />
 
             <Text style={styles.sectionTitle}>
               Vehicle Photos
             </Text>
 
-            <View style={styles.twoColumns}>
+            <View style={styles.row}>
               <View style={styles.half}>
-                <UploadField
+                <CameraUpload
                   label="Front View"
-                  fileKey="vehicleFront"
+                  photo={photos.vehicleFront}
+                  onCapture={() => takePhoto('vehicleFront')}
                 />
               </View>
 
               <View style={styles.half}>
-                <UploadField
+                <CameraUpload
                   label="Rear View"
-                  fileKey="vehicleRear"
+                  photo={photos.vehicleRear}
+                  onCapture={() => takePhoto('vehicleRear')}
                 />
               </View>
             </View>
@@ -526,10 +622,14 @@ function DriverVerificationScreen({ navigation }) {
         )}
       </ScrollView>
 
-      {/* Fixed Continue Button */}
+      {/* Fixed Bottom Button */}
       <View style={styles.footer}>
         <TouchableOpacity
-          style={styles.continueButton}
+          style={[
+            styles.continueButton,
+            cameraBusy && styles.disabledButton,
+          ]}
+          disabled={cameraBusy}
           onPress={handleContinue}
         >
           <Text style={styles.continueText}>
@@ -539,7 +639,7 @@ function DriverVerificationScreen({ navigation }) {
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -549,13 +649,12 @@ const styles = StyleSheet.create({
     backgroundColor: BG,
   },
   backButton: {
-  width: 48,
-  height: 48,
-  marginLeft: 16,
-  marginTop: 16,
-  alignItems: 'center',
-  justifyContent: 'center',
-
+    width: 48,
+    height: 48,
+    marginLeft: 16,
+    marginTop: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headingSection: {
     paddingHorizontal: 24,
@@ -567,16 +666,16 @@ const styles = StyleSheet.create({
     color: '#161514',
   },
   subtitle: {
-    marginTop: 8,
     fontSize: 14,
-    color: '#6E6C68',
     lineHeight: 20,
+    color: '#6E6C68',
+    marginTop: 8,
   },
   stepper: {
     flexDirection: 'row',
     paddingHorizontal: 24,
     marginTop: 24,
-    paddingBottom: 12,
+    marginBottom: 12,
   },
   stepItem: {
     flex: 1,
@@ -584,45 +683,49 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   stepCircle: {
-    width: 28,
     height: 28,
+    width: 28,
     borderRadius: 14,
+    backgroundColor: '#FFFEFC',
     borderWidth: 1,
     borderColor: '#DDD8D1',
-    backgroundColor: '#FFFEFC',
     alignItems: 'center',
     justifyContent: 'center',
   },
   activeCircle: {
+    backgroundColor: '#FCECE2',
+    borderColor: '#F2BD9F',
+  },
+  completedCircle: {
     backgroundColor: ORANGE,
     borderColor: ORANGE,
   },
   stepNumber: {
     fontSize: 13,
-    color: '#6E6C68',
+    color: '#6F6B66',
     fontWeight: '600',
   },
   activeStepNumber: {
-    color: '#FFFFFF',
+    color: ORANGE,
   },
   stepLabel: {
     fontSize: 11,
     color: '#6E6C68',
   },
-  scrollView: {
+  scroll: {
     flex: 1,
   },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 28,
+    paddingVertical: 16,
+    paddingBottom: 36,
   },
   sectionTitle: {
     fontSize: 18,
-    color: ORANGE,
     fontWeight: 'bold',
-    marginBottom: 18,
-    marginTop: 8,
+    color: ORANGE,
+    marginBottom: 20,
+    marginTop: 6,
   },
   field: {
     marginBottom: 16,
@@ -635,60 +738,72 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 48,
-    borderWidth: 1,
-    borderColor: '#E2DFDA',
     backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: BORDER,
     borderRadius: 8,
     paddingHorizontal: 16,
-    color: '#222222',
     fontSize: 15,
+    color: '#222222',
   },
-  twoColumns: {
+  row: {
     flexDirection: 'row',
     gap: 16,
-    marginBottom: 16,
   },
   half: {
     flex: 1,
     minWidth: 0,
   },
   uploadWrapper: {
-    marginBottom: 16,
+    marginBottom: 20,
   },
-  uploadButton: {
-    height: 72,
+  uploadBox: {
+    minHeight: 112,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: '#DDD8D1',
     backgroundColor: '#FFFEFC',
-    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+  },
+  uploadText: {
+    color: ORANGE,
+    fontSize: 13,
+    fontWeight: 'bold',
+    marginTop: 5,
+  },
+  uploadHint: {
+    fontSize: 10,
+    color: '#6E6C68',
+    marginTop: 4,
+  },
+  preview: {
+    height: 95,
+    width: '100%',
+    borderRadius: 6,
+  },
+  retakeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    gap: 8,
+    gap: 6,
+    marginTop: 8,
   },
-  uploadTextWrapper: {
-    flex: 1,
-  },
-  uploadTitle: {
-    color: '#6E6C68',
+  retakeText: {
+    color: ORANGE,
     fontSize: 12,
     fontWeight: '600',
   },
-  uploadHint: {
-    color: '#6E6C68',
-    fontSize: 10,
-    marginTop: 5,
-  },
   dropdown: {
     height: 48,
-    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2DFDA',
+    borderColor: BORDER,
     borderRadius: 8,
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 16,
   },
   dropdownText: {
@@ -698,37 +813,36 @@ const styles = StyleSheet.create({
   options: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2DFDA',
+    borderColor: BORDER,
     borderRadius: 8,
     marginBottom: 16,
   },
   option: {
     padding: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E2DFDA',
-  },
-  optionText: {
-    color: '#222222',
-    fontSize: 15,
+    borderBottomColor: BORDER,
   },
   footer: {
-    borderTopWidth: 1,
-    borderTopColor: '#E2DFDA',
-    backgroundColor: BG,
     paddingHorizontal: 24,
     paddingVertical: 16,
+    backgroundColor: BG,
+    borderTopWidth: 1,
+    borderTopColor: BORDER,
   },
   continueButton: {
-    backgroundColor: ORANGE,
     height: 48,
+    backgroundColor: ORANGE,
     borderRadius: 8,
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabledButton: {
+    opacity: 0.5,
   },
   continueText: {
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#FFFFFF',
   },
 });
 
