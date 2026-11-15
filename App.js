@@ -1,8 +1,10 @@
-
 import React from 'react';
+
 import {
   View,
   Text,
+  TouchableOpacity,
+  Alert,
   StyleSheet,
 } from 'react-native';
 
@@ -14,7 +16,11 @@ import {
   createNativeStackNavigator,
 } from '@react-navigation/native-stack';
 
-// Import all your existing HumRah screens
+import {
+  DriverRideProvider,
+} from './context/DriverRideContext';
+
+// Existing HumRah Screens
 import SplashScreen from './screens/SplashScreen';
 import LoginScreen from './screens/LoginScreen';
 import CreateAccountScreen from './screens/CreateAccountScreen';
@@ -24,127 +30,229 @@ import ProfileSetupScreen from './screens/ProfileSetupScreen';
 import ChooseModeScreen from './screens/ChooseModeScreen';
 import DriverVerificationScreen from './screens/DriverVerificationScreen';
 
+// New Driver Side Screens
+import DriverHomeScreen from './screens/DriverHomeScreen';
+
+import DriverRouteStopoversScreen from
+  './screens/DriverRouteStopoversScreen';
+
+import DriverVehicleSeatsScreen from
+  './screens/DriverVehicleSeatsScreen';
+
+import DriverRideDetailsScreen from
+  './screens/DriverRideDetailsScreen';
+
+import DriverReviewPublishScreen from
+  './screens/DriverReviewPublishScreen';
+
+import DriverPublishedWaitingScreen from
+  './screens/DriverPublishedWaitingScreen';
+
+import DriverRideRequestsScreen from
+  './screens/DriverRideRequestsScreen';
+
+import DriverAcceptedRidersScreen from
+  './screens/DriverAcceptedRidersScreen';
+
 const Stack = createNativeStackNavigator();
 
-// Temporary Rider Home Screen
-// Replace with your actual Rider Home later.
+// Temporary Rider Home
 function RiderHomeScreen() {
   return (
-    <View style={styles.riderContainer}>
-      <Text style={styles.riderHeading}>
+    <View style={styles.rider}>
+      <Text style={styles.title}>
         Welcome to HumRah
       </Text>
 
-      <Text style={styles.riderSubtitle}>
-        Rider Home Screen
+      <Text style={styles.subtitle}>
+        Different people. One shared journey.
       </Text>
+
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() =>
+          Alert.alert(
+            'Rider Home',
+            'The Rider Home screen will be integrated separately.'
+          )
+        }
+      >
+        <Text style={styles.buttonText}>
+          Find a Ride
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
-function App() {
+export default function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Splash"
-        screenOptions={{
-          headerShown: false,
-          animation: 'slide_from_right',
-          contentStyle: {
-            backgroundColor: '#F8F6F2',
-          },
-        }}
-      >
-        {/* 1. Splash Screen */}
-        <Stack.Screen name="Splash">
-          {({ navigation }) => (
-            <SplashScreen
-              onFinish={() => {
-                navigation.replace('Login');
-              }}
-            />
-          )}
-        </Stack.Screen>
+    <DriverRideProvider>
+      <NavigationContainer>
+        <Stack.Navigator
+          initialRouteName="Splash"
+          screenOptions={{
+            headerShown: false,
+            animation: 'slide_from_right',
+            contentStyle: {
+              backgroundColor: '#F8F6F2',
+            },
+          }}
+        >
+          {/* Authentication Screens */}
 
-        {/* 2. Login Screen */}
-        <Stack.Screen
-          name="Login"
-          component={LoginScreen}
-        />
+          <Stack.Screen name="Splash">
+            {({ navigation }) => (
+              <SplashScreen
+                onFinish={() =>
+                  navigation.replace('Login')
+                }
+              />
+            )}
+          </Stack.Screen>
 
-        {/* 3. Create Account */}
-        <Stack.Screen
-          name="CreateAccount"
-          component={CreateAccountScreen}
-        />
+          <Stack.Screen
+            name="Login"
+            component={LoginScreen}
+          />
 
-        {/* 4. Sign Up with Email */}
-        <Stack.Screen
-          name="SignUpEmail"
-          component={SignUpScreen}
-        />
+          <Stack.Screen
+            name="CreateAccount"
+            component={CreateAccountScreen}
+          />
 
-        {/* 5. Sign Up with Phone */}
-        <Stack.Screen
-          name="SignUpPhone"
-          component={SignUpScreen}
-        />
+          <Stack.Screen
+            name="SignUpEmail"
+            component={SignUpScreen}
+          />
 
-        {/* 6. Create Password */}
-        <Stack.Screen
-          name="CreatePassword"
-          component={CreatePasswordScreen}
-        />
+          <Stack.Screen
+            name="SignUpPhone"
+            component={SignUpScreen}
+          />
 
-        {/* 7. Profile Setup */}
-        <Stack.Screen
-          name="ProfileSetup"
-          component={ProfileSetupScreen}
-        />
+          <Stack.Screen
+            name="CreatePassword"
+            component={CreatePasswordScreen}
+          />
 
-        {/* 8. Choose Mode */}
-        <Stack.Screen
-          name="ChooseMode"
-          component={ChooseModeScreen}
-        />
+          <Stack.Screen
+            name="ProfileSetup"
+            component={ProfileSetupScreen}
+          />
 
-        {/* 9. Driver Verification */}
-        <Stack.Screen
-          name="DriverVerification"
-          component={DriverVerificationScreen}
-        />
+          <Stack.Screen
+            name="ChooseMode"
+            component={ChooseModeScreen}
+          />
 
-        {/* 10. Rider Home */}
-        <Stack.Screen
-          name="RiderHome"
-          component={RiderHomeScreen}
-        />
+          {/* Driver Verification */}
 
-      </Stack.Navigator>
-    </NavigationContainer>
+          <Stack.Screen
+            name="DriverVerification"
+            component={DriverVerificationScreen}
+          />
+
+          {/* Driver Home */}
+
+          <Stack.Screen
+            name="DriverHome"
+            component={DriverHomeScreen}
+          />
+
+          {/* Driver Route & Stopovers */}
+
+          <Stack.Screen
+            name="DriverRouteStopovers"
+            component={DriverRouteStopoversScreen}
+          />
+
+          {/* Driver Vehicle & Seats */}
+
+          <Stack.Screen
+            name="DriverVehicleSeats"
+            component={DriverVehicleSeatsScreen}
+          />
+
+          {/* Driver Ride Details */}
+
+          <Stack.Screen
+            name="DriverRideDetails"
+            component={DriverRideDetailsScreen}
+          />
+
+          {/* Driver Review & Publish */}
+
+          <Stack.Screen
+            name="DriverReviewPublish"
+            component={DriverReviewPublishScreen}
+          />
+
+          {/* Ride Published / Waiting */}
+
+          <Stack.Screen
+            name="DriverPublishedWaiting"
+            component={DriverPublishedWaitingScreen}
+          />
+
+          {/* Driver Ride Requests */}
+
+          <Stack.Screen
+            name="DriverRideRequests"
+            component={DriverRideRequestsScreen}
+          />
+
+          {/* Accepted Riders / Pre-Pickup */}
+
+          <Stack.Screen
+            name="DriverAcceptedRiders"
+            component={DriverAcceptedRidersScreen}
+          />
+
+          {/* Rider Home */}
+
+          <Stack.Screen
+            name="RiderHome"
+            component={RiderHomeScreen}
+          />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </DriverRideProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  riderContainer: {
+  rider: {
     flex: 1,
-    backgroundColor: '#F8F6F2',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#F8F6F2',
     padding: 24,
   },
 
-  riderHeading: {
+  title: {
     fontSize: 26,
-    fontWeight: 'bold',
+    fontWeight: '800',
     color: '#E86A2A',
   },
 
-  riderSubtitle: {
-    fontSize: 16,
+  subtitle: {
     color: '#6E6C68',
-    marginTop: 10,
+    marginTop: 12,
+    textAlign: 'center',
+  },
+
+  button: {
+    marginTop: 28,
+    width: '100%',
+    padding: 18,
+    backgroundColor: '#E86A2A',
+    borderRadius: 12,
+  },
+
+  buttonText: {
+    color: 'white',
+    textAlign: 'center',
+    fontWeight: '800',
   },
 });
-
-export default App;

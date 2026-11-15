@@ -325,10 +325,21 @@ function DriverVerificationScreen({ navigation }) {
     }
 
     // Frontend is complete, but no backend verification yet.
-    Alert.alert(
-      'Verification Details Ready',
-      'Your details and photos are ready for secure submission. Your driver status remains pending until backend verification is completed.'
-    );
+// All three verification steps completed.
+// Frontend demonstration only; backend approval is pending.
+
+Alert.alert(
+  'Verification Form Complete',
+  'Your identity, driving licence and vehicle information have been collected. You can now access Driver Home while verification is pending.',
+  [
+    {
+      text: 'Go to Driver Home',
+      onPress: () => {
+        navigation.replace('DriverHome');
+      },
+    },
+  ]
+);
   }
 
   const stepNames = ['Identity', 'Documents', 'Vehicle'];
