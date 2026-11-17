@@ -121,16 +121,15 @@ export default function DriverAcceptedRidersScreen({
         </Text>
       </ScrollView>
 
-      <BottomCTA
-        label="Navigate to Pickup"
-        disabled={!next}
-        onPress={() =>
-          Alert.alert(
-            'Navigation demo',
-            'This screen previews pickup positions only. Turn-by-turn navigation and rider location will be connected later.'
-          )
-        }
-      />
+     
+<BottomCTA
+  label="Navigate to Pickup"
+  disabled={!next}
+  onPress={() => {
+    navigation.navigate('DriverNavigatePickup');
+  }}
+/>
+
     </SafeAreaView>
   );
 }

@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 import {
@@ -16,15 +17,25 @@ export function DriverHeader({
   navigation,
   back = true,
 }) {
+  function handleHeaderPress() {
+    if (back) {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    } else {
+      navigation.navigate('DriverNavigationDrawer');
+    }
+  }
+
   return (
     <View style={s.header}>
       <TouchableOpacity
         style={s.headerSide}
-        onPress={() => {
-          if (back && navigation.canGoBack()) {
-            navigation.goBack();
-          }
-        }}
+        onPress={handleHeaderPress}
+        activeOpacity={0.7}
+        accessibilityLabel={
+          back ? 'Go back' : 'Open navigation drawer'
+        }
       >
         <MaterialDesignIcons
           name={back ? 'arrow-left' : 'menu'}
@@ -53,6 +64,8 @@ export function DriverHeader({
         onPress={() =>
           navigation.navigate('DriverAcceptedRiders')
         }
+        activeOpacity={0.7}
+        accessibilityLabel="Open driver safety and ride information"
       >
         <MaterialDesignIcons
           name="shield-outline"
@@ -88,6 +101,7 @@ export function PrimaryButton({
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
+      activeOpacity={0.8}
       style={[
         s.button,
         secondary && s.secondary,
@@ -174,6 +188,7 @@ export function Chip({
   return (
     <TouchableOpacity
       onPress={onPress}
+      activeOpacity={0.7}
       style={[
         s.chip,
         selected && s.chipSelected,
@@ -199,27 +214,32 @@ export const common = StyleSheet.create({
     flex: 1,
     backgroundColor: C.bg,
   },
+
   content: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 32,
     gap: 15,
   },
+
   text: {
     fontSize: 14,
     color: C.dark,
   },
+
   muted: {
     fontSize: 12,
     color: C.grey,
     lineHeight: 19,
   },
+
   section: {
     color: C.dark,
     fontSize: 16,
     fontWeight: '700',
     marginTop: 10,
   },
+
   divider: {
     height: 1,
     backgroundColor: C.border,
