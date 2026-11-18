@@ -21,9 +21,11 @@ import {
   DriverRideProvider,
 } from './context/DriverRideContext';
 
-// ==========================================
-// AUTHENTICATION SCREENS
-// ==========================================
+import {
+  DriverProfileProvider,
+} from './screens/DriverProfileScreens';
+
+// Authentication
 
 import SplashScreen from './screens/SplashScreen';
 import LoginScreen from './screens/LoginScreen';
@@ -34,9 +36,7 @@ import ProfileSetupScreen from './screens/ProfileSetupScreen';
 import ChooseModeScreen from './screens/ChooseModeScreen';
 import DriverVerificationScreen from './screens/DriverVerificationScreen';
 
-// ==========================================
-// DRIVER HOME & RIDE CREATION SCREENS
-// ==========================================
+// Driver ride creation
 
 import DriverHomeScreen from './screens/DriverHomeScreen';
 import DriverRouteStopoversScreen from './screens/DriverRouteStopoversScreen';
@@ -47,9 +47,7 @@ import DriverPublishedWaitingScreen from './screens/DriverPublishedWaitingScreen
 import DriverRideRequestsScreen from './screens/DriverRideRequestsScreen';
 import DriverAcceptedRidersScreen from './screens/DriverAcceptedRidersScreen';
 
-// ==========================================
-// DRIVER JOURNEY SCREENS
-// ==========================================
+// Driver journey
 
 import {
   DriverNavigatePickupScreen,
@@ -65,55 +63,42 @@ import {
   DriverRideCancelledScreen,
 } from './screens/DriverJourneyScreens';
 
-// ==========================================
-// DRIVER MANAGEMENT SCREENS
-// ==========================================
+// Existing Driver screens
 
 import {
   DriverMyRidesScreen,
   DriverPublishedRideDetailsScreen,
   DriverSwitchModeBlockedScreen,
+  DriverCancelRideConfirmScreen,
+} from './screens/DriverMoreScreens';
+
+// New Profile & Management screens
+
+import {
   DriverProfileScreen,
   DriverVerificationStatusScreen,
-  DriverMyVehiclesScreen,
-  DriverVehicleDetailsScreen,
-  DriverAddVehicleScreen,
-  DriverEditVehicleScreen,
   DriverDocumentsScreen,
   DriverDocumentDetailsScreen,
   DriverDocumentUploadScreen,
   DriverDocumentPreviewScreen,
+  DriverMyVehiclesScreen,
+  DriverVehicleDetailsScreen,
+  DriverAddVehicleScreen,
+  DriverEditVehicleScreen,
   DriverVehiclePhotosScreen,
   DriverPreferencesScreen,
   DriverEditPreferencesScreen,
   DriverActivityRatingsScreen,
   DriverRideHistoryScreen,
-  DriverCancelRideConfirmScreen,
-} from './screens/DriverMoreScreens';
-
-// ==========================================
-// NEW DRIVER NAVIGATION DRAWER
-// ==========================================
+} from './screens/DriverProfileScreens';
 
 import DriverNavigationDrawerScreen from
   './screens/DriverNavigationDrawerScreen';
 
-// ==========================================
-// DRIVER GROUP INVITATION
-// ==========================================
-
 import DriverInviteParticipantsScreen from
   './screens/DriverInviteParticipantsScreen';
 
-// ==========================================
-// NAVIGATION STACK
-// ==========================================
-
 const Stack = createNativeStackNavigator();
-
-// ==========================================
-// TEMPORARY RIDER HOME
-// ==========================================
 
 function RiderHomeScreen() {
   return (
@@ -143,362 +128,282 @@ function RiderHomeScreen() {
   );
 }
 
-// ==========================================
-// MAIN APPLICATION
-// ==========================================
-
 export default function App() {
   return (
     <DriverRideProvider>
-      <NavigationContainer>
-        <Stack.Navigator
-          initialRouteName="Splash"
-          screenOptions={{
-            headerShown: false,
-            animation: 'slide_from_right',
-            contentStyle: {
-              backgroundColor: '#F8F6F2',
-            },
-          }}
-        >
-
-          {/* =====================================
-              AUTHENTICATION
-          ===================================== */}
-
-          <Stack.Screen
-            name="Splash"
-          >
-            {({ navigation }) => (
-              <SplashScreen
-                onFinish={() =>
-                  navigation.replace('Login')
-                }
-              />
-            )}
-          </Stack.Screen>
-
-          <Stack.Screen
-            name="Login"
-            component={LoginScreen}
-          />
-
-          <Stack.Screen
-            name="CreateAccount"
-            component={CreateAccountScreen}
-          />
-
-          <Stack.Screen
-            name="SignUpEmail"
-            component={SignUpScreen}
-          />
-
-          <Stack.Screen
-            name="SignUpPhone"
-            component={SignUpScreen}
-          />
-
-          <Stack.Screen
-            name="CreatePassword"
-            component={CreatePasswordScreen}
-          />
-
-          <Stack.Screen
-            name="ProfileSetup"
-            component={ProfileSetupScreen}
-          />
-
-          <Stack.Screen
-            name="ChooseMode"
-            component={ChooseModeScreen}
-          />
-
-          {/* =====================================
-              DRIVER VERIFICATION
-          ===================================== */}
-
-          <Stack.Screen
-            name="DriverVerification"
-            component={DriverVerificationScreen}
-          />
-
-          {/* =====================================
-              DRIVER HOME
-          ===================================== */}
-
-          <Stack.Screen
-            name="DriverHome"
-            component={DriverHomeScreen}
-          />
-
-          {/* =====================================
-              DRIVER NAVIGATION DRAWER
-          ===================================== */}
-
-          <Stack.Screen
-            name="DriverNavigationDrawer"
-            component={DriverNavigationDrawerScreen}
-            options={{
-              animation: 'fade',
+      <DriverProfileProvider>
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName="Splash"
+            screenOptions={{
+              headerShown: false,
+              animation: 'slide_from_right',
+              contentStyle: {
+                backgroundColor: '#F8F6F2',
+              },
             }}
-          />
+          >
+            <Stack.Screen name="Splash">
+              {({navigation}) => (
+                <SplashScreen
+                  onFinish={() =>
+                    navigation.replace('Login')
+                  }
+                />
+              )}
+            </Stack.Screen>
 
-          {/* =====================================
-              DRIVER RIDE CREATION
-          ===================================== */}
+            <Stack.Screen
+              name="Login"
+              component={LoginScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRouteStopovers"
-            component={DriverRouteStopoversScreen}
-          />
+            <Stack.Screen
+              name="CreateAccount"
+              component={CreateAccountScreen}
+            />
 
-          <Stack.Screen
-            name="DriverVehicleSeats"
-            component={DriverVehicleSeatsScreen}
-          />
+            <Stack.Screen
+              name="SignUpEmail"
+              component={SignUpScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRideDetails"
-            component={DriverRideDetailsScreen}
-          />
+            <Stack.Screen
+              name="SignUpPhone"
+              component={SignUpScreen}
+            />
 
-          <Stack.Screen
-            name="DriverReviewPublish"
-            component={DriverReviewPublishScreen}
-          />
+            <Stack.Screen
+              name="CreatePassword"
+              component={CreatePasswordScreen}
+            />
 
-          <Stack.Screen
-            name="DriverPublishedWaiting"
-            component={DriverPublishedWaitingScreen}
-          />
+            <Stack.Screen
+              name="ProfileSetup"
+              component={ProfileSetupScreen}
+            />
 
-          {/* =====================================
-              RIDE REQUESTS
-          ===================================== */}
+            <Stack.Screen
+              name="ChooseMode"
+              component={ChooseModeScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRideRequests"
-            component={DriverRideRequestsScreen}
-          />
+            <Stack.Screen
+              name="DriverVerification"
+              component={DriverVerificationScreen}
+            />
 
-          <Stack.Screen
-            name="DriverAcceptedRiders"
-            component={DriverAcceptedRidersScreen}
-          />
+            <Stack.Screen
+              name="DriverHome"
+              component={DriverHomeScreen}
+            />
 
-          {/* =====================================
-              PICKUP NAVIGATION
-          ===================================== */}
+            <Stack.Screen
+              name="DriverNavigationDrawer"
+              component={DriverNavigationDrawerScreen}
+              options={{animation: 'fade'}}
+            />
 
-          <Stack.Screen
-            name="DriverNavigatePickup"
-            component={DriverNavigatePickupScreen}
-          />
+            <Stack.Screen
+              name="DriverRouteStopovers"
+              component={DriverRouteStopoversScreen}
+            />
 
-          <Stack.Screen
-            name="DriverPickupWaiting"
-            component={DriverPickupWaitingScreen}
-          />
+            <Stack.Screen
+              name="DriverVehicleSeats"
+              component={DriverVehicleSeatsScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRiderOnboard"
-            component={DriverRiderOnboardScreen}
-          />
+            <Stack.Screen
+              name="DriverRideDetails"
+              component={DriverRideDetailsScreen}
+            />
 
-          {/* =====================================
-              ACTIVE RIDE & DROP-OFF
-          ===================================== */}
+            <Stack.Screen
+              name="DriverReviewPublish"
+              component={DriverReviewPublishScreen}
+            />
 
-          <Stack.Screen
-            name="DriverActiveRide"
-            component={DriverActiveRideScreen}
-          />
+            <Stack.Screen
+              name="DriverPublishedWaiting"
+              component={DriverPublishedWaitingScreen}
+            />
 
-          <Stack.Screen
-            name="DriverArrivedDropoff"
-            component={DriverArrivedDropoffScreen}
-          />
+            <Stack.Screen
+              name="DriverRideRequests"
+              component={DriverRideRequestsScreen}
+            />
 
-          <Stack.Screen
-            name="DriverDropoffSummary"
-            component={DriverDropoffSummaryScreen}
-          />
+            <Stack.Screen
+              name="DriverAcceptedRiders"
+              component={DriverAcceptedRidersScreen}
+            />
 
-          <Stack.Screen
-            name="DriverFinalDestination"
-            component={DriverFinalDestinationScreen}
-          />
+            <Stack.Screen
+              name="DriverNavigatePickup"
+              component={DriverNavigatePickupScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRideCompleted"
-            component={DriverRideCompletedScreen}
-          />
+            <Stack.Screen
+              name="DriverPickupWaiting"
+              component={DriverPickupWaitingScreen}
+            />
 
-          {/* =====================================
-              RIDE EXCEPTIONS
-          ===================================== */}
+            <Stack.Screen
+              name="DriverRiderOnboard"
+              component={DriverRiderOnboardScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRiderNoShow"
-            component={DriverRiderNoShowScreen}
-          />
+            <Stack.Screen
+              name="DriverActiveRide"
+              component={DriverActiveRideScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRiderCancelled"
-            component={DriverRiderCancelledScreen}
-          />
+            <Stack.Screen
+              name="DriverArrivedDropoff"
+              component={DriverArrivedDropoffScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRideCancelled"
-            component={DriverRideCancelledScreen}
-          />
+            <Stack.Screen
+              name="DriverDropoffSummary"
+              component={DriverDropoffSummaryScreen}
+            />
 
-          {/* =====================================
-              MY RIDES
-          ===================================== */}
+            <Stack.Screen
+              name="DriverFinalDestination"
+              component={DriverFinalDestinationScreen}
+            />
 
-          <Stack.Screen
-            name="DriverMyRides"
-            component={DriverMyRidesScreen}
-          />
+            <Stack.Screen
+              name="DriverRideCompleted"
+              component={DriverRideCompletedScreen}
+            />
 
-          <Stack.Screen
-            name="DriverPublishedRideDetails"
-            component={DriverPublishedRideDetailsScreen}
-          />
+            <Stack.Screen
+              name="DriverRiderNoShow"
+              component={DriverRiderNoShowScreen}
+            />
 
-          <Stack.Screen
-            name="DriverCancelRideConfirm"
-            component={DriverCancelRideConfirmScreen}
-          />
+            <Stack.Screen
+              name="DriverRiderCancelled"
+              component={DriverRiderCancelledScreen}
+            />
 
-          <Stack.Screen
-            name="DriverSwitchModeBlocked"
-            component={DriverSwitchModeBlockedScreen}
-          />
+            <Stack.Screen
+              name="DriverRideCancelled"
+              component={DriverRideCancelledScreen}
+            />
 
-          {/* =====================================
-              DRIVER PROFILE
-          ===================================== */}
+            <Stack.Screen
+              name="DriverMyRides"
+              component={DriverMyRidesScreen}
+            />
 
-          <Stack.Screen
-            name="DriverProfile"
-            component={DriverProfileScreen}
-          />
+            <Stack.Screen
+              name="DriverPublishedRideDetails"
+              component={DriverPublishedRideDetailsScreen}
+            />
 
-          <Stack.Screen
-            name="DriverVerificationStatus"
-            component={DriverVerificationStatusScreen}
-          />
+            <Stack.Screen
+              name="DriverCancelRideConfirm"
+              component={DriverCancelRideConfirmScreen}
+            />
 
-          {/* =====================================
-              VEHICLE MANAGEMENT
-          ===================================== */}
+            <Stack.Screen
+              name="DriverSwitchModeBlocked"
+              component={DriverSwitchModeBlockedScreen}
+            />
 
-          <Stack.Screen
-            name="DriverMyVehicles"
-            component={DriverMyVehiclesScreen}
-          />
+            <Stack.Screen
+              name="DriverProfile"
+              component={DriverProfileScreen}
+            />
 
-          <Stack.Screen
-            name="DriverVehicleDetails"
-            component={DriverVehicleDetailsScreen}
-          />
+            <Stack.Screen
+              name="DriverVerificationStatus"
+              component={DriverVerificationStatusScreen}
+            />
 
-          <Stack.Screen
-            name="DriverAddVehicle"
-            component={DriverAddVehicleScreen}
-          />
+            <Stack.Screen
+              name="DriverDocuments"
+              component={DriverDocumentsScreen}
+            />
 
-          <Stack.Screen
-            name="DriverEditVehicle"
-            component={DriverEditVehicleScreen}
-          />
+            <Stack.Screen
+              name="DriverDocumentDetails"
+              component={DriverDocumentDetailsScreen}
+            />
 
-          <Stack.Screen
-            name="DriverVehiclePhotos"
-            component={DriverVehiclePhotosScreen}
-          />
+            <Stack.Screen
+              name="DriverDocumentUpload"
+              component={DriverDocumentUploadScreen}
+            />
 
-          {/* =====================================
-              DOCUMENT MANAGEMENT
-          ===================================== */}
+            <Stack.Screen
+              name="DriverDocumentPreview"
+              component={DriverDocumentPreviewScreen}
+            />
 
-          <Stack.Screen
-            name="DriverDocuments"
-            component={DriverDocumentsScreen}
-          />
+            <Stack.Screen
+              name="DriverMyVehicles"
+              component={DriverMyVehiclesScreen}
+            />
 
-          <Stack.Screen
-            name="DriverDocumentDetails"
-            component={DriverDocumentDetailsScreen}
-          />
+            <Stack.Screen
+              name="DriverVehicleDetails"
+              component={DriverVehicleDetailsScreen}
+            />
 
-          <Stack.Screen
-            name="DriverDocumentUpload"
-            component={DriverDocumentUploadScreen}
-          />
+            <Stack.Screen
+              name="DriverAddVehicle"
+              component={DriverAddVehicleScreen}
+            />
 
-          <Stack.Screen
-            name="DriverDocumentPreview"
-            component={DriverDocumentPreviewScreen}
-          />
+            <Stack.Screen
+              name="DriverEditVehicle"
+              component={DriverEditVehicleScreen}
+            />
 
-          {/* =====================================
-              DRIVER PREFERENCES
-          ===================================== */}
+            <Stack.Screen
+              name="DriverVehiclePhotos"
+              component={DriverVehiclePhotosScreen}
+            />
 
-          <Stack.Screen
-            name="DriverPreferences"
-            component={DriverPreferencesScreen}
-          />
+            <Stack.Screen
+              name="DriverPreferences"
+              component={DriverPreferencesScreen}
+            />
 
-          <Stack.Screen
-            name="DriverEditPreferences"
-            component={DriverEditPreferencesScreen}
-          />
+            <Stack.Screen
+              name="DriverEditPreferences"
+              component={DriverEditPreferencesScreen}
+            />
 
-          {/* =====================================
-              RATINGS & HISTORY
-          ===================================== */}
+            <Stack.Screen
+              name="DriverActivityRatings"
+              component={DriverActivityRatingsScreen}
+            />
 
-          <Stack.Screen
-            name="DriverActivityRatings"
-            component={DriverActivityRatingsScreen}
-          />
+            <Stack.Screen
+              name="DriverRideHistory"
+              component={DriverRideHistoryScreen}
+            />
 
-          <Stack.Screen
-            name="DriverRideHistory"
-            component={DriverRideHistoryScreen}
-          />
+            <Stack.Screen
+              name="DriverInviteParticipants"
+              component={DriverInviteParticipantsScreen}
+            />
 
-          {/* =====================================
-              INVITE RIDE PARTICIPANTS
-          ===================================== */}
-
-          <Stack.Screen
-            name="DriverInviteParticipants"
-            component={DriverInviteParticipantsScreen}
-          />
-
-          {/* =====================================
-              RIDER HOME
-          ===================================== */}
-
-          <Stack.Screen
-            name="RiderHome"
-            component={RiderHomeScreen}
-          />
-
-        </Stack.Navigator>
-      </NavigationContainer>
+            <Stack.Screen
+              name="RiderHome"
+              component={RiderHomeScreen}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </DriverProfileProvider>
     </DriverRideProvider>
   );
 }
-
-// ==========================================
-// STYLES
-// ==========================================
 
 const styles = StyleSheet.create({
   rider: {
@@ -508,19 +413,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8F6F2',
     padding: 24,
   },
-
   title: {
     fontSize: 26,
     fontWeight: '800',
     color: '#E86A2A',
   },
-
   subtitle: {
     color: '#6E6C68',
     marginTop: 12,
     textAlign: 'center',
   },
-
   button: {
     marginTop: 28,
     width: '100%',
@@ -528,7 +430,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#E86A2A',
     borderRadius: 12,
   },
-
   buttonText: {
     color: '#FFFFFF',
     textAlign: 'center',

@@ -1,643 +1,378 @@
 
 import React from 'react';
-
 import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-  StatusBar,
-  Dimensions,
-  Alert,
-  BackHandler,
+  View, Text, ScrollView, TouchableOpacity,
+  StyleSheet, Dimensions, StatusBar, Alert,
 } from 'react-native';
-
-import {
-  SafeAreaView,
-} from 'react-native-safe-area-context';
-
-import MaterialDesignIcons from
-  '@react-native-vector-icons/material-design-icons';
-
-import { useFocusEffect } from '@react-navigation/native';
-
+import {SafeAreaView} from 'react-native-safe-area-context';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import {useDriverRide} from '../context/DriverRideContext';
 import DriverMap from '../components/DriverMap';
+import {C} from '../theme';
 
-import {
-  useDriverRide,
-} from '../context/DriverRideContext';
+const orange = C.orange || '#E86A2A';
+const bg = C.bg || '#F8F6F2';
+const grey = C.grey || '#6E6C68';
+const dark = C.dark || '#161514';
+const border = C.border || '#E2DFDA';
 
-const ORANGE = '#E86A2A';
-const BG = '#F8F6F2';
-const DARK = '#161514';
-const GREY = '#6E6C68';
-const BORDER = '#E2DFDA';
-const WHITE = '#FFFFFF';
-
-const DRAWER_WIDTH = Math.min(
+const drawerWidth = Math.min(
   312,
   Dimensions.get('window').width * 0.84
 );
 
-function MenuItem({
-  icon,
-  title,
-  onPress,
-  danger = false,
-}) {
+function Entry({icon, label, onPress}) {
   return (
-    <TouchableOpacity
-      style={styles.menuItem}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <View style={styles.menuIcon}>
-        <MaterialDesignIcons
-          name={icon}
-          size={22}
-          color={danger ? ORANGE : DARK}
-        />
-      </View>
-
-      <Text
-        style={[
-          styles.menuText,
-          danger && { color: ORANGE },
-        ]}
-      >
-        {title}
-      </Text>
-
-      <MaterialDesignIcons
-        name="chevron-right"
-        size={20}
-        color={GREY}
-      />
+    <TouchableOpacity onPress={onPress} style={s.entry}>
+      <MaterialDesignIcons name={icon} size={22} color={dark}/>
+      <Text style={s.entryText}>{label}</Text>
+      <MaterialDesignIcons name="chevron-right" size={20} color={grey}/>
     </TouchableOpacity>
   );
 }
 
-function SectionLabel({ title }) {
-  return (
-    <Text style={styles.sectionLabel}>
-      {title}
-    </Text>
-  );
+function Caption({children}) {
+  return <Text style={s.caption}>{children}</Text>;
 }
 
-export default function DriverNavigationDrawerScreen({
-  navigation,
-}) {
-  const { ride } = useDriverRide();
-
-  const isActive =
-    ride.journeyStatus === 'in_progress' ||
-    ride.journeyStatus === 'pickup_waiting';
-
-  const hasRide = ride.published;
-
-  function closeDrawer() {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    } else {
-      navigation.navigate('DriverHome');
-    }
-  }
-
-  useFocusEffect(
-    React.useCallback(() => {
-      const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
-        () => {
-          closeDrawer();
-          return true;
-        }
-      );
-
-      return () => subscription.remove();
-    }, [navigation])
+export default function DriverNavigationDrawerScreen({navigation}) {
+  const {ride} = useDriverRide();
+  const active = ['in_progress', 'pickup_waiting'].includes(
+    ride.journeyStatus
   );
 
-  function goTo(screen) {
-    navigation.navigate(screen);
-  }
+  const close = () =>
+    navigation.canGoBack()
+      ? navigation.goBack()
+      : navigation.navigate('DriverHome');
 
-  function showComingSoon(feature) {
-    Alert.alert(
-      feature,
-      'This feature will be connected in a later HumRah implementation.'
-    );
-  }
+  const go = screen => navigation.navigate(screen);
 
-  function switchToRider() {
-    if (isActive) {
-      navigation.navigate('DriverSwitchModeBlocked');
+  const coming = name =>
+    Alert.alert(name, 'This menu will be connected in a later version.');
+
+  const switchMode = () => {
+    if (active) {
+      go('DriverSwitchModeBlocked');
       return;
     }
-
-    Alert.alert(
-      'Switch to Rider Mode',
-      'Do you want to open Rider Home?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Switch Mode',
-          onPress: () => {
-            navigation.navigate('RiderHome');
-          },
-        },
-      ]
-    );
-  }
+    Alert.alert('Switch to Rider Mode', 'Open Rider Home?', [
+      {text: 'Cancel', style: 'cancel'},
+      {text: 'Switch', onPress: () => go('RiderHome')},
+    ]);
+  };
 
   return (
-    <SafeAreaView
-      style={styles.container}
-      edges={['top', 'bottom']}
-    >
-      <StatusBar
-        backgroundColor={BG}
-        barStyle="dark-content"
-      />
+    <SafeAreaView style={s.page} edges={['top', 'bottom']}>
+      <StatusBar backgroundColor={bg} barStyle="dark-content"/>
 
-      {/* DRIVER HOME BACKDROP */}
-
-      <View style={styles.homeBackdrop}>
-        <View style={styles.fakeHeader}>
-          <Text style={styles.logo}>
-            Hum
-            <Text style={{ color: ORANGE }}>
-              Rah
-            </Text>
+      <View style={s.backdrop}>
+        <View style={s.topbar}>
+          <Text style={s.logo}>
+            Hum<Text style={{color: orange}}>Rah</Text>
           </Text>
         </View>
-
-        <View style={styles.modeContainer}>
-          <Text style={styles.modeText}>
-            ● DRIVER MODE
-          </Text>
-        </View>
-
-        <Text style={styles.homeTitle}>
-          {ride.pickup?.name || 'Rawalpindi'}
-          {' → '}
+        <Text style={s.route}>
+          {ride.pickup?.name || 'Rawalpindi'} →{' '}
           {ride.destination?.name || 'Islamabad'}
         </Text>
-
-        <Text style={styles.homeSubtitle}>
+        <Text style={s.captionCentered}>
           Your planned route · Seats open
         </Text>
-
-        <View style={styles.mapContainer}>
+        <View style={s.map}>
           <DriverMap
             pickup={ride.pickup}
             destination={ride.destination}
-            stopovers={ride.stopovers}
+            stopovers={ride.stopovers || []}
             height={280}
           />
         </View>
       </View>
 
-      {/* DARK OVERLAY */}
-
       <TouchableOpacity
-        style={styles.overlay}
+        style={s.scrim}
+        onPress={close}
         activeOpacity={1}
-        onPress={closeDrawer}
         accessibilityLabel="Close navigation drawer"
       />
 
-      {/* NAVIGATION DRAWER */}
+      <View style={s.drawer}>
+        <TouchableOpacity
+          style={s.profile}
+          onPress={() => go('DriverProfile')}
+        >
+          <View style={s.avatar}>
+            <Text style={s.initials}>AK</Text>
+          </View>
+          <View style={{flex: 1}}>
+            <Text style={s.name}>Ahmed Khan</Text>
+            <Text style={s.muted}>Personal account</Text>
+          </View>
+          <MaterialDesignIcons
+            name="chevron-right" size={20} color={grey}
+          />
+        </TouchableOpacity>
 
-      <View style={styles.drawer}>
-        {/* PROFILE HEADER */}
-
-        <View style={styles.profileArea}>
-          <TouchableOpacity
-            style={styles.profileRow}
-            onPress={() => goTo('DriverProfile')}
-          >
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                TT
-              </Text>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.profileName}>
-                Talal Tariq
-              </Text>
-
-              <Text style={styles.profileSubtitle}>
-                Personal account
-              </Text>
-            </View>
-
-            <MaterialDesignIcons
-              name="chevron-right"
-              size={19}
-              color={GREY}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.divider} />
-
-        {/* SCROLLABLE MENU */}
+        <View style={s.line}/>
 
         <ScrollView
-          style={styles.menuScroll}
-          contentContainerStyle={styles.menuContent}
+          contentContainerStyle={s.menu}
           showsVerticalScrollIndicator={false}
         >
-          {hasRide && (
-            <>
-              <SectionLabel title="UPCOMING RIDE" />
+          <Caption>QUICK ACTIONS</Caption>
 
-              <TouchableOpacity
-                style={styles.upcomingCard}
-                onPress={() =>
-                  goTo('DriverPublishedRideDetails')
-                }
-              >
-                <Text style={styles.upcomingTitle}>
-                  {ride.pickup?.name || 'Rawalpindi'}
-                  {' → '}
-                  {ride.destination?.name || 'Islamabad'}
-                </Text>
-
-                <Text style={styles.upcomingSubtitle}>
-                  {ride.departure === 'later'
-                    ? `${ride.date} · ${ride.time}`
-                    : 'Departure: Leave Now'}
-                </Text>
-
-                <Text style={styles.upcomingSubtitle}>
-                  {ride.selectedSeats.length} seats available
-                </Text>
-
-                <View style={styles.statusPill}>
-                  <Text style={styles.statusText}>
-                    {isActive
-                      ? 'IN PROGRESS'
-                      : 'PUBLISHED'}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            </>
-          )}
-
-          <SectionLabel title="QUICK ACTIONS" />
-
-          <MenuItem
+          <Entry
+            icon="account-circle-outline"
+            label="Profile"
+            onPress={() => go('DriverProfile')}
+          />
+          <Entry
             icon="plus-circle-outline"
-            title="Offer a Ride"
-            onPress={() => goTo('DriverHome')}
+            label="Offer a Ride"
+            onPress={() => go('DriverHome')}
           />
-
-          <MenuItem
+          <Entry
             icon="car-outline"
-            title="My Rides"
-            onPress={() => goTo('DriverMyRides')}
+            label="My Rides"
+            onPress={() => go('DriverMyRides')}
           />
-
-          <MenuItem
+          <Entry
             icon="calendar-clock-outline"
-            title="Upcoming Rides"
-            onPress={() => goTo('DriverMyRides')}
+            label="Upcoming Rides"
+            onPress={() => go('DriverMyRides')}
           />
-
-          <MenuItem
+          <Entry
             icon="account-group-outline"
-            title="Regular Groups"
-            onPress={() =>
-              showComingSoon('Regular Groups')
-            }
+            label="Regular Groups"
+            onPress={() => coming('Regular Groups')}
           />
 
-          <View style={styles.divider} />
+          <View style={s.line}/>
+          <Caption>DRIVER ACCOUNT</Caption>
 
-          <SectionLabel title="CITY TO CITY" />
-
-          <MenuItem
-            icon="highway"
-            title="City-to-City Rides"
-            onPress={() =>
-              showComingSoon('City-to-City Rides')
-            }
-          />
-
-          <View style={styles.divider} />
-
-          <SectionLabel title="WITHIN CITY" />
-
-          <MenuItem
-            icon="map-marker-radius-outline"
-            title="Within-City Rides"
-            onPress={() =>
-              showComingSoon('Within-City Rides')
-            }
-          />
-
-          <View style={styles.divider} />
-
-          <SectionLabel title="OTHER" />
-
-          <MenuItem
-            icon="bell-outline"
-            title="Notifications"
-            onPress={() =>
-              showComingSoon('Notifications')
-            }
-          />
-
-          <MenuItem
+          <Entry
             icon="shield-check-outline"
-            title="Safety"
-            onPress={() =>
-              showComingSoon('Safety')
-            }
+            label="Verification Status"
+            onPress={() => go('DriverVerificationStatus')}
+          />
+          <Entry
+            icon="file-document-outline"
+            label="Documents & Licenses"
+            onPress={() => go('DriverDocuments')}
+          />
+          <Entry
+            icon="car-multiple"
+            label="My Vehicles"
+            onPress={() => go('DriverMyVehicles')}
+          />
+          <Entry
+            icon="tune-variant"
+            label="Driving Preferences"
+            onPress={() => go('DriverPreferences')}
+          />
+          <Entry
+            icon="star-outline"
+            label="Activity & Ratings"
+            onPress={() => go('DriverActivityRatings')}
+          />
+          <Entry
+            icon="history"
+            label="Ride History"
+            onPress={() => go('DriverRideHistory')}
           />
 
-          <MenuItem
+          <View style={s.line}/>
+          <Caption>RIDES</Caption>
+
+          <Entry
+            icon="highway"
+            label="City-to-City Rides"
+            onPress={() => coming('City-to-City Rides')}
+          />
+          <Entry
+            icon="map-marker-radius-outline"
+            label="Within-City Rides"
+            onPress={() => coming('Within-City Rides')}
+          />
+
+          <View style={s.line}/>
+          <Caption>OTHER</Caption>
+
+          <Entry
+            icon="bell-outline"
+            label="Notifications"
+            onPress={() => coming('Notifications')}
+          />
+          <Entry
+            icon="shield-outline"
+            label="Safety"
+            onPress={() => coming('Safety')}
+          />
+          <Entry
             icon="cog-outline"
-            title="Settings"
-            onPress={() =>
-              showComingSoon('Settings')
-            }
+            label="Settings"
+            onPress={() => coming('Settings')}
           />
-
-          <MenuItem
+          <Entry
             icon="help-circle-outline"
-            title="FAQs"
-            onPress={() =>
-              showComingSoon('FAQs')
-            }
+            label="FAQs"
+            onPress={() => coming('FAQs')}
           />
-
-          <MenuItem
+          <Entry
             icon="headset"
-            title="Customer Support"
-            onPress={() =>
-              showComingSoon('Customer Support')
-            }
+            label="Customer Support"
+            onPress={() => coming('Customer Support')}
           />
 
-          <View style={styles.divider} />
+          <View style={s.line}/>
 
-          <MenuItem
+          <Entry
             icon="account-switch-outline"
-            title="Switch to Rider Mode"
-            danger
-            onPress={switchToRider}
+            label="Switch to Rider Mode"
+            onPress={switchMode}
           />
 
-          <Text style={styles.footerText}>
+          <Text style={s.footer}>
             HumRah · Different people. One shared journey.
           </Text>
         </ScrollView>
       </View>
 
-      {/* CLOSE BUTTON */}
-
-      <TouchableOpacity
-        onPress={closeDrawer}
-        style={styles.closeButton}
-        accessibilityLabel="Close drawer"
-      >
-        <MaterialDesignIcons
-          name="close"
-          size={23}
-          color={WHITE}
-        />
+      <TouchableOpacity style={s.close} onPress={close}>
+        <MaterialDesignIcons name="close" color="#FFF" size={22}/>
       </TouchableOpacity>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
+const s = StyleSheet.create({
+  page: {
     flex: 1,
-    backgroundColor: BG,
+    backgroundColor: bg,
   },
-
-  homeBackdrop: {
+  backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: BG,
-    paddingTop: 24,
+    paddingTop: 45,
   },
-
-  fakeHeader: {
+  topbar: {
     height: 56,
-    marginHorizontal: 14,
-    backgroundColor: WHITE,
+    backgroundColor: '#FFF',
     borderRadius: 16,
+    marginHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   logo: {
     fontSize: 20,
-    color: DARK,
     fontWeight: '800',
+    color: dark,
   },
-
-  modeContainer: {
-    alignItems: 'center',
-    marginTop: 18,
-  },
-
-  modeText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: DARK,
-    borderColor: BORDER,
-    borderWidth: 1,
-    paddingVertical: 7,
-    paddingHorizontal: 15,
-    borderRadius: 30,
-  },
-
-  homeTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: DARK,
+  route: {
+    marginTop: 55,
     textAlign: 'center',
-    marginTop: 17,
-    marginHorizontal: 15,
+    fontSize: 21,
+    fontWeight: '700',
+    color: dark,
   },
-
-  homeSubtitle: {
-    fontSize: 12,
-    color: GREY,
+  captionCentered: {
     textAlign: 'center',
-    marginTop: 7,
+    fontSize: 12,
+    color: grey,
+    marginTop: 8,
   },
-
-  mapContainer: {
+  map: {
     marginHorizontal: 14,
-    marginTop: 22,
+    marginTop: 24,
   },
-
-  overlay: {
+  scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(0,0,0,0.42)',
   },
-
   drawer: {
     position: 'absolute',
     left: 0,
     top: 0,
     bottom: 0,
-    width: DRAWER_WIDTH,
-    backgroundColor: BG,
+    width: drawerWidth,
+    backgroundColor: bg,
     borderRightWidth: 1,
-    borderRightColor: BORDER,
-    elevation: 15,
+    borderColor: border,
+    elevation: 12,
   },
-
-  profileArea: {
-    paddingTop: 38,
-    paddingHorizontal: 23,
-    paddingBottom: 20,
-    backgroundColor: BG,
-  },
-
-  profileRow: {
+  profile: {
+    paddingTop: 37,
+    paddingBottom: 21,
+    paddingHorizontal: 22,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 11,
   },
-
   avatar: {
     width: 48,
     height: 48,
     borderRadius: 24,
     backgroundColor: '#FCECE2',
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-
-  avatarText: {
-    color: ORANGE,
+  initials: {
     fontSize: 18,
     fontWeight: '700',
+    color: orange,
   },
-
-  profileName: {
+  name: {
     fontSize: 19,
     fontWeight: '700',
-    color: DARK,
+    color: dark,
   },
-
-  profileSubtitle: {
-    color: GREY,
+  muted: {
     fontSize: 12,
+    color: grey,
     marginTop: 4,
   },
-
-  divider: {
+  line: {
     height: 1,
-    backgroundColor: BORDER,
-    marginVertical: 12,
+    backgroundColor: border,
+    marginVertical: 10,
   },
-
-  menuScroll: {
-    flex: 1,
+  menu: {
+    paddingHorizontal: 22,
+    paddingBottom: 36,
   },
-
-  menuContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 28,
-  },
-
-  sectionLabel: {
+  caption: {
     fontSize: 10,
-    color: GREY,
     fontWeight: '800',
     letterSpacing: 1,
-    marginTop: 15,
-    marginBottom: 10,
+    color: grey,
+    marginVertical: 10,
   },
-
-  menuItem: {
-    minHeight: 48,
+  entry: {
+    minHeight: 47,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    gap: 12,
+    gap: 13,
   },
-
-  menuIcon: {
-    width: 27,
-    alignItems: 'center',
-  },
-
-  menuText: {
+  entryText: {
     flex: 1,
     fontSize: 13,
-    color: DARK,
     fontWeight: '600',
+    color: dark,
   },
-
-  upcomingCard: {
-    backgroundColor: WHITE,
-    padding: 15,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: BORDER,
-    marginBottom: 10,
-  },
-
-  upcomingTitle: {
-    fontSize: 13,
-    color: DARK,
-    fontWeight: '800',
-    marginBottom: 8,
-  },
-
-  upcomingSubtitle: {
-    color: GREY,
-    fontSize: 11,
-    marginTop: 3,
-  },
-
-  statusPill: {
-    backgroundColor: '#FCECE2',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginTop: 11,
-  },
-
-  statusText: {
-    color: ORANGE,
-    fontSize: 10,
-    fontWeight: '800',
-  },
-
-  footerText: {
-    color: GREY,
-    fontSize: 10,
-    textAlign: 'center',
-    marginTop: 25,
-    marginBottom: 14,
-  },
-
-  closeButton: {
+  close: {
     position: 'absolute',
     top: 15,
     right: 11,
-    width: 39,
-    height: 39,
+    width: 40,
+    height: 40,
     borderRadius: 20,
     backgroundColor: '#16151499',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  footer: {
+    fontSize: 10,
+    color: grey,
+    textAlign: 'center',
+    marginTop: 22,
   },
 });
