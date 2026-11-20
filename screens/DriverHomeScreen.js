@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, {useState} from 'react';
 
 import {
   View,
@@ -15,7 +16,7 @@ import {
 import MaterialDesignIcons from
   '@react-native-vector-icons/material-design-icons';
 
-import { C } from '../theme';
+import {C} from '../theme';
 
 import DriverMap from '../components/DriverMap';
 
@@ -33,10 +34,19 @@ import {
   useDriverRide,
 } from '../context/DriverRideContext';
 
+import {
+  useDriverVerification,
+} from '../context/DriverVerificationContext';
+
 export default function DriverHomeScreen({
   navigation,
 }) {
-  const { ride, patch } = useDriverRide();
+  const {ride, patch} = useDriverRide();
+
+  const {
+    isVerified,
+    demoVerified,
+  } = useDriverVerification();
 
   const [target, setTarget] = useState(null);
 
@@ -44,20 +54,33 @@ export default function DriverHomeScreen({
     useState('pickup');
 
   function update(key, place) {
-    patch({ [key]: place });
+    if (!key) {
+      return;
+    }
+
+    patch({
+      [key]: place,
+    });
 
     setPickOnMap(
       key === 'pickup'
         ? 'destination'
-        : 'pickup'
+        : 'pickup',
     );
   }
 
-  function startRoute() {
+  function handleOfferRide() {
+    // Verification must happen before ride creation.
+    if (!isVerified) {
+      navigation.navigate('DriverOfferGate');
+      return;
+    }
+
+    // Verified in demo mode or approved by backend.
     if (!ride.pickup || !ride.destination) {
       Alert.alert(
-        'Add locations',
-        'Choose pickup and destination before continuing.'
+        'Add Locations',
+        'Choose your pickup and destination before offering a ride.',
       );
       return;
     }
@@ -70,6 +93,7 @@ export default function DriverHomeScreen({
       <TouchableOpacity
         style={s.quick}
         onPress={onPress}
+        activeOpacity={0.7}
       >
         <View style={s.quickIcon}>
           <MaterialDesignIcons
@@ -100,21 +124,28 @@ export default function DriverHomeScreen({
         <Text style={s.modeText}>
           ● DRIVER MODE
         </Text>
+
+        {demoVerified && (
+          <Text style={s.demoStatus}>
+            Demo Verification Complete
+          </Text>
+        )}
       </View>
 
       <Card style={s.locationCard}>
         <TouchableOpacity
           onPress={() => setTarget('pickup')}
           style={s.locationRow}
+          activeOpacity={0.7}
         >
           <View
             style={[
               s.dot,
-              { backgroundColor: C.green },
+              {backgroundColor: C.green},
             ]}
           />
 
-          <View style={{ flex: 1 }}>
+          <View style={{flex: 1}}>
             <Text style={s.small}>
               CURRENT LOCATION
             </Text>
@@ -135,20 +166,23 @@ export default function DriverHomeScreen({
           />
         </TouchableOpacity>
 
-        <View style={common.divider} />
+        <View style={common.divider}/>
 
         <TouchableOpacity
-          onPress={() => setTarget('destination')}
+          onPress={() =>
+            setTarget('destination')
+          }
           style={s.locationRow}
+          activeOpacity={0.7}
         >
           <View
             style={[
               s.dot,
-              { backgroundColor: C.orange },
+              {backgroundColor: C.orange},
             ]}
           />
 
-          <View style={{ flex: 1 }}>
+          <View style={{flex: 1}}>
             <Text style={s.small}>
               DESTINATION
             </Text>
@@ -192,7 +226,7 @@ export default function DriverHomeScreen({
       </View>
 
       <View style={s.sheet}>
-        <View style={s.handle} />
+        <View style={s.handle}/>
 
         <Text style={s.quickTitle}>
           Quick Actions
@@ -203,9 +237,7 @@ export default function DriverHomeScreen({
             'My Rides',
             'car-outline',
             () =>
-              navigation.navigate(
-                'DriverPublishedWaiting'
-              )
+              navigation.navigate('DriverMyRides'),
           )}
 
           {quick(
@@ -214,8 +246,8 @@ export default function DriverHomeScreen({
             () =>
               Alert.alert(
                 'Coming Soon',
-                'Regular Groups will be connected later.'
-              )
+                'Regular Groups will be connected later.',
+              ),
           )}
 
           {quick(
@@ -224,14 +256,14 @@ export default function DriverHomeScreen({
             () =>
               Alert.alert(
                 'Coming Soon',
-                'Saved Routes will be connected later.'
-              )
+                'Saved Routes will be connected later.',
+              ),
           )}
         </View>
 
         <PrimaryButton
           label="Offer a Ride"
-          onPress={startRoute}
+          onPress={handleOfferRide}
         />
       </View>
 
@@ -239,7 +271,13 @@ export default function DriverHomeScreen({
         visible={!!target}
         title={`Search ${target || ''}`}
         onClose={() => setTarget(null)}
-        onSelect={place => update(target, place)}
+        onSelect={place => {
+          if (target) {
+            update(target, place);
+          }
+
+          setTarget(null);
+        }}
       />
     </SafeAreaView>
   );
@@ -247,9 +285,10 @@ export default function DriverHomeScreen({
 
 const s = StyleSheet.create({
   mode: {
-    height: 68,
+    minHeight: 68,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 7,
   },
 
   modeText: {
@@ -261,6 +300,13 @@ const s = StyleSheet.create({
     color: C.dark,
     fontSize: 12,
     fontWeight: '800',
+  },
+
+  demoStatus: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: C.green,
+    marginTop: 5,
   },
 
   locationCard: {

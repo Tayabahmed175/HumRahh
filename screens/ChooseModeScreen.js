@@ -17,7 +17,7 @@ function ChooseModeScreen({ navigation }) {
 
   function handleContinue() {
     if (selectedMode === 'driver') {
-      navigation.navigate('DriverVerification');
+     navigation.navigate('DriverHome');
     } else if (selectedMode === 'rider') {
       navigation.navigate('RiderHome');
     }
