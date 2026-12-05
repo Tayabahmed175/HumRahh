@@ -1,0 +1,7 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, StyleSheet, StatusBar } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { C, s, Icon, Txt, Muted, Label, Title, H2, Card, Line, Btn, Header, Badge, Page, Row, Avatar, Places, Trip, MapPanel, Chips, Field, Demo, Contact, SafetyActions } from '../../components/RiderUI';
+import { useRider, RIDES, HOME, CURRENT, SADDAR, BLUE, BIIT, isActive } from '../../context/RiderContext';
+import { useFlow, Cancel } from './RiderFlowHelpers';
+export default function RiderRequestPendingScreen({ navigation }) { const { ride, jump } = useFlow(navigation); return <Page navigation={navigation} bodyStyle={{ justifyContent: 'center' }} footer={<Cancel navigation={navigation} jump={jump}/>}><Title style={s.center}>{ride.name}</Title><Text style={{ color: C.orange, textAlign: 'center', fontSize: 23, letterSpacing: 7 }}>● ● ●</Text><H2 style={s.center}>Waiting for {ride.name.split(' ')[0]}'s response</H2><Muted style={s.center}>We'll let you know as soon as {ride.name.split(' ')[0]} responds.</Muted><Demo><Btn variant="outline" onPress={() => jump('RiderWaitingForDriver')}>Simulate acceptance</Btn><Btn variant="outline" onPress={() => jump('RiderRequestDeclined')}>Simulate decline</Btn><Btn variant="outline" onPress={() => jump('RiderRequestExpired')}>Simulate expiry</Btn></Demo></Page>; }

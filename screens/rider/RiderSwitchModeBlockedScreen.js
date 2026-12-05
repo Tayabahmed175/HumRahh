@@ -1,0 +1,7 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, StyleSheet, StatusBar } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { C, s, Icon, Txt, Muted, Label, Title, H2, Card, Line, Btn, Header, Badge, Page, Row, Avatar, Places, Trip, MapPanel, Chips, Field, Demo, Contact, SafetyActions } from '../../components/RiderUI';
+import { useRider, RIDES, HOME, CURRENT, SADDAR, BLUE, BIIT, isActive } from '../../context/RiderContext';
+import { goHome, useFlow, Sheet } from './RiderFlowHelpers';
+export default function RiderSwitchModeBlockedScreen({ navigation }) { const { state, ride } = useFlow(navigation); return <Sheet navigation={navigation} background={false} footer={<><Btn onPress={() => navigation.goBack()}>Stay in Rider Mode</Btn><Btn variant="outline" onPress={() => isActive(state.booking) ? navigation.navigate(state.booking.status) : goHome(navigation)}>View Current Ride</Btn></>}><View style={s.row}><Icon name="swap-horizontal" size={25} color={C.orange}/><H2 style={s.flex}>Can't switch modes right now</H2></View><Muted>Finish your current Rider activity before switching to Driver Mode.</Muted><Card><Label>Current activity</Label><Txt>{state.booking?.status?.replace(/^Rider/, '').replace(/([a-z])([A-Z])/g, '$1 $2') || 'Current ride'}</Txt><Txt>{ride.name} is on the way to your pickup.</Txt><Muted>Rawalpindi → Islamabad</Muted><Txt>Pickup · {ride.pickupTime}</Txt></Card></Sheet>; }

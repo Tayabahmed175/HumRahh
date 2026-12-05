@@ -1,0 +1,23 @@
+// Compatibility exports only. Edit the individual screen files instead.
+export { default as HomeScreen } from './RiderHomeScreen';
+export { default as DrawerScreen } from './RiderNavigationDrawerScreen';
+export { default as FindingScreen } from './RiderFindingARideScreen';
+export { default as MatchingScreen } from './RiderMatchingRidesScreen';
+export { default as NoMatchScreen } from './RiderNoMatchingRidesScreen';
+export { default as ScheduleScreen } from './RiderScheduleRideScreen';
+export { default as DetailsScreen } from './RiderRideDetailsScreen';
+export { default as SeatScreen } from './RiderSeatSelectionScreen';
+export { default as ConfirmScreen } from './RiderConfirmJoinRequestScreen';
+export { default as PendingScreen } from './RiderRequestPendingScreen';
+export { default as WaitingScreen } from './RiderDriverApproachingScreen';
+export { default as VerifyScreen } from './RiderVehicleVerificationScreen';
+export { default as JourneyScreen } from './RiderActiveRideScreen';
+export { default as SummaryScreen } from './RiderTripSummaryRateDriverScreen';
+export { default as OutcomeScreen } from './RiderDriverCancelledScreen';
+export { default as PenaltyScreen } from './RiderPenaltyDetailsScreen';
+export { default as SwitchScreen } from './RiderSwitchModeBlockedScreen';
+export { default as ProfileScreen } from './RiderProfileScreen';
+export { default as MyRidesScreen } from './RiderMyRidesScreen';
+export { default as HistoricalScreen } from './RiderHistoricalRideDetailsScreen';
+export { default as SavedScreen } from './RiderSavedRoutesScreen';
+export { default as SavedEditorScreen } from './RiderEditSavedRouteScreen';

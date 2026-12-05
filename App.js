@@ -2,14 +2,6 @@
 import React from 'react';
 
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  Alert,
-  StyleSheet,
-} from 'react-native';
-
-import {
   NavigationContainer,
 } from '@react-navigation/native';
 
@@ -107,43 +99,51 @@ import DriverNavigationDrawerScreen from
 import DriverInviteParticipantsScreen from
   './screens/DriverInviteParticipantsScreen';
 
+import {RiderProvider} from './context/RiderContext';
+import {
+  RiderHomeScreen,
+  RiderNavigationDrawerScreen,
+  RiderFindingARideScreen,
+  RiderMatchingRidesScreen,
+  RiderNoMatchingRidesScreen,
+  RiderRideDetailsScreen,
+  RiderSeatSelectionScreen,
+  RiderScheduleRideScreen,
+  RiderConfirmJoinRequestScreen,
+  RiderRequestPendingScreen,
+  RiderWaitingForDriverScreen,
+  RiderDriverApproachingScreen,
+  RiderDriverArrivedAtPickupScreen,
+  RiderVehicleVerificationScreen,
+  RiderRiderOnboardScreen,
+  RiderActiveRideScreen,
+  RiderApproachingDropOffScreen,
+  RiderArrivedAtDropOffScreen,
+  RiderDroppedOffScreen,
+  RiderTripSummaryRateDriverScreen,
+  RiderRequestDeclinedScreen,
+  RiderRequestExpiredScreen,
+  RiderRiderCancelledScreen,
+  RiderDriverCancelledScreen,
+  RiderPickupMissedScreen,
+  RiderPenaltyDetailsScreen,
+  RiderSwitchModeBlockedScreen,
+  RiderProfileScreen,
+  RiderMyRidesScreen,
+  RiderHistoricalRideDetailsScreen,
+  RiderSavedRoutesScreen,
+  RiderSaveRouteScreen,
+  RiderEditSavedRouteScreen,
+} from './screens/rider';
+
 const Stack = createNativeStackNavigator();
-
-// Temporary Rider Home
-
-function RiderHomeScreen() {
-  return (
-    <View style={styles.rider}>
-      <Text style={styles.title}>
-        Welcome to HumRah
-      </Text>
-
-      <Text style={styles.subtitle}>
-        Different people. One shared journey.
-      </Text>
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() =>
-          Alert.alert(
-            'Rider Home',
-            'Rider Home will be integrated separately.'
-          )
-        }
-      >
-        <Text style={styles.buttonText}>
-          Find a Ride
-        </Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
 
 export default function App() {
   return (
     <DriverRideProvider>
       <DriverVerificationProvider>
         <DriverProfileProvider>
+          <RiderProvider>
           <NavigationContainer>
             <Stack.Navigator
               initialRouteName="Splash"
@@ -444,54 +444,46 @@ export default function App() {
                 component={DriverInviteParticipantsScreen}
               />
 
-              {/* RIDER HOME */}
-
-              <Stack.Screen
-                name="RiderHome"
-                component={RiderHomeScreen}
-              />
+              {/* RIDER FIGMA SCREENS */}
+              <Stack.Screen name="RiderHome" component={RiderHomeScreen} />
+              <Stack.Screen name="RiderNavigationDrawer" component={RiderNavigationDrawerScreen} />
+              <Stack.Screen name="RiderFindingARide" component={RiderFindingARideScreen} />
+              <Stack.Screen name="RiderMatchingRides" component={RiderMatchingRidesScreen} />
+              <Stack.Screen name="RiderNoMatchingRides" component={RiderNoMatchingRidesScreen} />
+              <Stack.Screen name="RiderRideDetails" component={RiderRideDetailsScreen} />
+              <Stack.Screen name="RiderSeatSelection" component={RiderSeatSelectionScreen} />
+              <Stack.Screen name="RiderScheduleRide" component={RiderScheduleRideScreen} />
+              <Stack.Screen name="RiderConfirmJoinRequest" component={RiderConfirmJoinRequestScreen} />
+              <Stack.Screen name="RiderRequestPending" component={RiderRequestPendingScreen} />
+              <Stack.Screen name="RiderWaitingForDriver" component={RiderWaitingForDriverScreen} />
+              <Stack.Screen name="RiderDriverApproaching" component={RiderDriverApproachingScreen} />
+              <Stack.Screen name="RiderDriverArrivedAtPickup" component={RiderDriverArrivedAtPickupScreen} />
+              <Stack.Screen name="RiderVehicleVerification" component={RiderVehicleVerificationScreen} />
+              <Stack.Screen name="RiderRiderOnboard" component={RiderRiderOnboardScreen} />
+              <Stack.Screen name="RiderActiveRide" component={RiderActiveRideScreen} />
+              <Stack.Screen name="RiderApproachingDropOff" component={RiderApproachingDropOffScreen} />
+              <Stack.Screen name="RiderArrivedAtDropOff" component={RiderArrivedAtDropOffScreen} />
+              <Stack.Screen name="RiderDroppedOff" component={RiderDroppedOffScreen} />
+              <Stack.Screen name="RiderTripSummaryRateDriver" component={RiderTripSummaryRateDriverScreen} />
+              <Stack.Screen name="RiderRequestDeclined" component={RiderRequestDeclinedScreen} />
+              <Stack.Screen name="RiderRequestExpired" component={RiderRequestExpiredScreen} />
+              <Stack.Screen name="RiderRiderCancelled" component={RiderRiderCancelledScreen} />
+              <Stack.Screen name="RiderDriverCancelled" component={RiderDriverCancelledScreen} />
+              <Stack.Screen name="RiderPickupMissed" component={RiderPickupMissedScreen} />
+              <Stack.Screen name="RiderPenaltyDetails" component={RiderPenaltyDetailsScreen} />
+              <Stack.Screen name="RiderSwitchModeBlocked" component={RiderSwitchModeBlockedScreen} />
+              <Stack.Screen name="RiderProfile" component={RiderProfileScreen} />
+              <Stack.Screen name="RiderMyRides" component={RiderMyRidesScreen} />
+              <Stack.Screen name="RiderHistoricalRideDetails" component={RiderHistoricalRideDetailsScreen} />
+              <Stack.Screen name="RiderSavedRoutes" component={RiderSavedRoutesScreen} />
+              <Stack.Screen name="RiderSaveRoute" component={RiderSaveRouteScreen} />
+              <Stack.Screen name="RiderEditSavedRoute" component={RiderEditSavedRouteScreen} />
 
             </Stack.Navigator>
           </NavigationContainer>
+          </RiderProvider>
         </DriverProfileProvider>
       </DriverVerificationProvider>
     </DriverRideProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  rider: {
-    flex: 1,
-    backgroundColor: '#F8F6F2',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-
-  title: {
-    color: '#E86A2A',
-    fontSize: 26,
-    fontWeight: '800',
-  },
-
-  subtitle: {
-    fontSize: 14,
-    marginTop: 12,
-    color: '#6E6C68',
-    textAlign: 'center',
-  },
-
-  button: {
-    marginTop: 28,
-    backgroundColor: '#E86A2A',
-    borderRadius: 12,
-    paddingVertical: 18,
-    width: '100%',
-  },
-
-  buttonText: {
-    textAlign: 'center',
-    color: '#FFFFFF',
-    fontWeight: '800',
-  },
-});
