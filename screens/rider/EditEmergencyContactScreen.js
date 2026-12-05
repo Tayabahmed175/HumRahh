@@ -1,0 +1,14 @@
+import React,{useState} from 'react';
+import {Alert} from 'react-native';
+import {AccountPage,useAccount,useFormExit,Card,Input,Options,PrimaryToggle,Item,Muted,validPhone,normalizePhone} from '../../components/RiderAccountUI';
+export default function EditEmergencyContactScreen({navigation,route}) {
+  const {contacts,update}=useAccount();const original=contacts.find(c=>c.id===route.params?.id);
+  const [name,setName]=useState(original?.name||'');const [phone,setPhone]=useState(original?.phone||'');const [relationship,setRelationship]=useState(original?.relationship||'');const [primary,setPrimary]=useState(!!original?.primary);
+  const finish=useFormExit(navigation,!!original&&(name!==original.name||phone!==original.phone||relationship!==original.relationship||primary!==original.primary));
+  function save(){if(!original)return;const normalized=normalizePhone(phone);if(!name.trim()||!validPhone(normalized)||!relationship){Alert.alert('Check contact details','Enter a name, valid international phone number and relationship.');return;}if(contacts.some(c=>c.id!==original.id&&c.phone===normalized)){Alert.alert('Contact already exists');return;}let next=contacts.map(c=>c.id===original.id?{...c,name:name.trim(),phone:normalized,relationship,primary}:primary?{...c,primary:false}:c);if(!next.some(c=>c.primary)){const replacement=next.find(c=>c.id!==original.id)||next[0];next=next.map(c=>({...c,primary:c.id===replacement.id}));}update({emergencyContacts:next});finish();}
+  function remove(){if(contacts.length<=1){Alert.alert('At least one contact required','Add another emergency contact before removing this one.');return;}Alert.alert('Remove contact?','This contact will be removed from your demo account.',[{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>{let next=contacts.filter(c=>c.id!==original.id);if(!next.some(c=>c.primary))next=next.map((c,i)=>({...c,primary:i===0}));update({emergencyContacts:next});finish();}}]);}
+  if(!original)return <AccountPage navigation={navigation} title="Edit emergency contact"><Muted>Contact not found.</Muted></AccountPage>;
+  return <AccountPage navigation={navigation} title="Edit emergency contact" subtitle="Edit saved details or manage this contact." cancel action="Save Changes" onAction={save}>
+    <Card><Input label="Contact name" value={name} onChangeText={setName} maxLength={100}/><Input label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={24}/><Muted>Relationship</Muted><Options values={['Family','Friend','Partner','Other']} value={relationship} onChange={setRelationship}/></Card><PrimaryToggle selected={primary} onPress={()=>setPrimary(v=>!v)}/><Item title="Remove contact" subtitle="Confirm before removing a saved contact" onPress={remove}/>
+  </AccountPage>;
+}

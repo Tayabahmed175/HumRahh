@@ -43,7 +43,7 @@ function SignUpScreen({ navigation, route }) {
       }
     }
 
-    navigation.navigate('CreatePassword', {
+    navigation.navigate(isEmail ? 'CreatePassword' : 'VerifyPhone', {
       method: isEmail ? 'email' : 'phone',
       identifier: value,
     });

@@ -136,6 +136,11 @@ import {
   RiderEditSavedRouteScreen,
 } from './screens/rider';
 
+import { riderAccountRoutes } from './screens/rider/RiderAccountRoutes';
+
+import { CommonProvider } from './context/CommonContext';
+import { commonRoutes } from './screens/common/CommonRoutes';
+
 const Stack = createNativeStackNavigator();
 
 export default function App() {
@@ -144,7 +149,7 @@ export default function App() {
       <DriverVerificationProvider>
         <DriverProfileProvider>
           <RiderProvider>
-          <NavigationContainer>
+          <CommonProvider><NavigationContainer>
             <Stack.Navigator
               initialRouteName="Splash"
               screenOptions={{
@@ -478,9 +483,20 @@ export default function App() {
               <Stack.Screen name="RiderSavedRoutes" component={RiderSavedRoutesScreen} />
               <Stack.Screen name="RiderSaveRoute" component={RiderSaveRouteScreen} />
               <Stack.Screen name="RiderEditSavedRoute" component={RiderEditSavedRouteScreen} />
+              {/* Rider profile and account management */}
+              {riderAccountRoutes.map(([name, component]) => (
+                <Stack.Screen key={name} name={name} component={component} />
+              ))}
 
-            </Stack.Navigator>
-          </NavigationContainer>
+            {commonRoutes.map(([name, component]) => (
+    <Stack.Screen
+        key={name}
+        name={name}
+        component={component}
+    />
+))}
+</Stack.Navigator>
+          </NavigationContainer></CommonProvider>
           </RiderProvider>
         </DriverProfileProvider>
       </DriverVerificationProvider>

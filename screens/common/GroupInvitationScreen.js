@@ -1,0 +1,5 @@
+import React from 'react';
+import { View } from 'react-native';
+import { Page, Card, Btn, Txt, Muted, s } from '../../components/CommonUI';
+import { useCommon } from '../../context/CommonContext';
+export default function GroupInvitationScreen({ navigation, route }) { const { invites, answerInvite } = useCommon(); const invite = invites.find(x => x.id === route.params?.id); return <Page navigation={navigation} title="Group Invitation" subtitle="You've been invited to join a Regular Group.">{invite ? <><Card><Txt style={s.bold}>{invite.name}</Txt><Muted>{invite.from} → {invite.to}</Muted><Muted>Invited by {invite.inviter}</Muted><Muted>Joining this group does not automatically reserve seats or create a ride.</Muted></Card><View style={s.row}><Btn style={s.flex} outline onPress={() => { answerInvite(invite, false); navigation.goBack(); }}>Decline</Btn><Btn style={s.flex} onPress={() => { answerInvite(invite, true); navigation.replace('GroupDetails', { id: invite.id }); }}>Join Group</Btn></View></> : <Muted>This invitation is no longer pending.</Muted>}</Page>; }

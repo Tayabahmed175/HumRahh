@@ -1,0 +1,4 @@
+import React from 'react';
+import { View, TouchableOpacity } from 'react-native';
+import { Page, Title, Muted, Icon, Btn, s, C } from '../../components/CommonUI';
+export default function ErrorScreen({ navigation, route }) { return <Page navigation={navigation} center><View style={{ alignItems: 'center', gap: 20 }}><View style={[s.avatar, { width: 76, height: 76, backgroundColor: C.white }]}><Icon name="map-marker-off-outline" color={C.orange} size={40}/></View><Title style={s.center}>Something went wrong</Title><Muted style={s.center}>{route.params?.message || "We couldn't complete your request. Please try again."}</Muted></View><Btn onPress={() => navigation.goBack()}>Try Again</Btn><TouchableOpacity style={{ padding: 12 }} onPress={() => navigation.goBack()}><Muted style={s.center}>Go Back</Muted></TouchableOpacity></Page>; }
